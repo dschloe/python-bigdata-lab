@@ -1,5 +1,7 @@
 # Python·빅분기 Lab
 
+🌐 **바로 풀어보기: https://dschloe.github.io/python-bigdata-lab/**
+
 파이썬 기초와 **빅데이터 분석기사 실기**를 연습하는 무료 창작 문제 모음입니다.
 설치 없이 **브라우저에서 바로 코딩**하는 웹사이트와, 로컬/Colab에서 푸는 Jupyter 노트북을 함께 제공합니다.
 
