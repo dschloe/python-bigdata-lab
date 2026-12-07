@@ -1,0 +1,21 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pandas scipy scikit-learn
+      - name: 노트북·사이트 데이터 재생성
+        run: |
+          python tools/build_notebooks.py
+          python tools/build_site.py
+      - name: 정답 노트북 전부 통과하는지 검증
+        run: python tools/verify_solutions.py
