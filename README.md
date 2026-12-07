@@ -52,6 +52,16 @@
 
 문제 설계 원칙은 [bigdata/docs/design-notes.md](bigdata/docs/design-notes.md) 를 보세요.
 
+## daylang 연동
+[daylang](https://daylang.com/)의 `빅분기` 영역(`/bigdata/practice`)에도 이 문제 일부가 들어갑니다. 값을 답안 칸에 입력하는 실제 시험 방식으로 풀 수 있습니다.
+
+```powershell
+python tools/export_daylang.py C:\daily-english-10\web
+```
+
+- 작업형1·3 중 숫자 답이고 단독으로 실행되는 문제만 변환합니다 (참거짓·문자열 답, 앞 문제 변수에 기대는 문제, 작업형2는 제외하고 사유를 출력).
+- daylang 파일은 덮어쓰지 않고 `practical-lab.json`과 `public/bigdata/data/lab/` 에만 씁니다.
+
 ## 관리자용
 문제는 스펙 파일에만 작성합니다. 노트북·웹사이트 데이터는 모두 스펙에서 생성됩니다.
 
