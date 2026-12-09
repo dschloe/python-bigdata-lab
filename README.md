@@ -62,6 +62,9 @@ python tools/export_daylang.py C:\daily-english-10\web
 - 작업형1·3 중 숫자 답이고 단독으로 실행되는 문제만 변환합니다 (참거짓·문자열 답, 앞 문제 변수에 기대는 문제, 작업형2는 제외하고 사유를 출력).
 - daylang 파일은 덮어쓰지 않고 `practical-lab.json`과 `public/bigdata/data/lab/` 에만 씁니다.
 
+## 후기·경향 정리
+공개된 수험 후기와 안내를 요약한 [bigdata/docs/exam-reviews.md](bigdata/docs/exam-reviews.md)를 참고하세요 (광고성 글이 섞여 있어 참고용).
+
 ## 관리자용
 문제는 스펙 파일에만 작성합니다. 노트북·웹사이트 데이터는 모두 스펙에서 생성됩니다.
 
@@ -76,4 +79,4 @@ GitHub Pages 설정: Settings → Pages → Branch `main`, 폴더 `/docs`.
 Colab에서 `data/` 를 자동으로 내려받는 주소는 `tools/build_notebooks.py` 의 `GITHUB_REPO` 를 실제 repo에 맞게 수정하세요.
 
 ## 라이선스
-코드 MIT, 문제·해설 텍스트·데이터 CC BY 4.0 (공개 전 최종 확정 필요).
+코드는 MIT([LICENSE](LICENSE)), 문제·해설 텍스트·가상 데이터는 CC BY 4.0입니다. 출처(dschloe/python-bigdata-lab)를 밝히면 자유롭게 사용할 수 있습니다.
