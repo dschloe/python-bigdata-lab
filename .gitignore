@@ -7,3 +7,4 @@ __pycache__/
 
 # 작업형2 제출 파일(노트북 실행 시 생성)
 submission.csv
+result.csv
