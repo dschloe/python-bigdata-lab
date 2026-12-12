@@ -28,6 +28,7 @@ for _s in (sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_exam import format_texts, kind_decimals  # noqa: E402
 from build_notebooks import BIGDATA_SPEC_DIR, load  # noqa: E402
 
 LEVEL = {"하": "기본", "중": "표준", "상": "심화"}
@@ -119,10 +120,16 @@ def main() -> int:
 
                 counters[ptype] += 1
                 tol = min(tolerance(v) for v in want)  # 가장 엄격한 자릿수에 맞춘다(제출 형식 위반 방지)
+                # 소문항별 제출 형식(정수 / 소수 n자리). daylang 시험 모드가 입력 형식 검사에 쓴다.
+                fmt_txt = format_texts(p["prompt"])
+                formats = []
+                for lab, _expr, exp in checks:
+                    kind, dec = kind_decimals(exp, fmt_txt.get(lab.strip()[:1], ""))
+                    formats.append({"kind": "int" if kind == "int" else "float", "decimals": dec})
                 if len(checks) == 1:
-                    check = {"kind": "number", "value": want[0], "tol": tol}
+                    check = {"kind": "number", "value": want[0], "tol": tol, "formats": formats}
                 else:
-                    check = {"kind": "multi", "values": want, "tol": tol, "labels": [c[0] for c in checks]}
+                    check = {"kind": "multi", "values": want, "tol": tol, "labels": [c[0] for c in checks], "formats": formats}
                 starter = (
                     ensure_imports(p["stub"]).rstrip("\n")
                     + "\n\n# 구한 값을 답안 칸에 입력하거나, 마지막 줄들에 하나씩 print 하세요.\n"
