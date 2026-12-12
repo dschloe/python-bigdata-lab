@@ -122,7 +122,8 @@ function renderHome() {
     <div class="grid">${cards}</div>
     <div class="banner">📅 <b>daylang</b>에서는 선형대수·통계·머신러닝 이론을 하루 한 문제씩 풀 수 있어요.
       이론은 <a href="https://daylang.com/data" target="_blank" rel="noopener">daylang 데이터분석</a>에서, 코딩 실습은 여기서 이어가세요.<br>
-      🎯 시험 방식 그대로(값을 답안 칸에 입력) 풀어 보려면 <a href="https://daylang.com/bigdata/practice" target="_blank" rel="noopener">daylang 빅분기 실기 연습</a>도 있어요.</div>`;
+      🎯 <b><a href="exam.html">시험 모드</a></b>에서 실제 시험환경(180분 타이머, 답안 제출 화면, 메모장, result.csv 채점)을 그대로 연습해 보세요.<br>
+      값을 답안 칸에 입력하는 방식은 <a href="https://daylang.com/bigdata/practice" target="_blank" rel="noopener">daylang 빅분기 실기 연습</a>에도 있어요.</div>`;
 }
 
 function renderTrack(tid) {
