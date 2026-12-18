@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC_DIR = ROOT / "tools" / "exercises_spec"
 BIGDATA_SPEC_DIR = ROOT / "tools" / "bigdata_spec"
 NUMPY_SPEC_DIR = ROOT / "tools" / "numpy_spec"
+PANDAS_SPEC_DIR = ROOT / "tools" / "pandas_spec"
 
 # 공개 repo 주소 (Colab에서 data/ 폴더를 자동으로 내려받을 때 사용). repo를 만든 뒤 맞게 수정하세요.
 GITHUB_REPO = "dschloe/python-bigdata-lab"
@@ -40,8 +41,11 @@ def check(label, get, expected):
     except NameError:
         got = None
     except Exception as e:
-        print(f"❌ {label}: 실행 중 오류({type(e).__name__}) → 코드를 다시 확인해 보세요.")
-        return _show_hint(label)
+        # None을 그대로 두면 None.shape, None + 1 같은 오류가 납니다. 이것은 '아직 안 씀'으로 안내합니다.
+        if "'NoneType'" not in str(e):
+            print(f"❌ {label}: 실행 중 오류({type(e).__name__}) → 코드를 다시 확인해 보세요.")
+            return _show_hint(label)
+        got = None
     if got == expected:
         print(f"✅ {label}: 정답")
         return
@@ -152,6 +156,19 @@ def main() -> int:
             out = ROOT / "numpy" / folder / spec.SLUG / f"{name}.ipynb"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(build(spec, solved), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print("wrote", out.relative_to(ROOT))
+
+    # pandas 트랙: 빅분기와 같이 합성 데이터(csv)를 pandas/<folder>/<slug>/data/ 에 둔다.
+    for path in sorted(PANDAS_SPEC_DIR.glob("pd*.py")):
+        spec = load(path)
+        for solved, folder, name in ((False, "exercises", "student"), (True, "solutions", "solution")):
+            base = ROOT / "pandas" / folder / spec.SLUG
+            data_dir = base / "data"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            spec.generate(data_dir)
+            files = sorted(p.name for p in data_dir.glob("*.csv"))
+            out = base / f"{name}.ipynb"
+            out.write_text(json.dumps(build(spec, solved, files), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print("wrote", out.relative_to(ROOT))
 
     # 빅분기 트랙: 스펙에 generate(outdir) 가 있으면 합성 데이터(csv)를 생성해 각 폴더의 data/ 에 둔다.

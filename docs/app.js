@@ -30,7 +30,7 @@ const findLesson = (id) => { for (const t of CONTENT.tracks) for (const l of t.l
 
 /* ---------- Pyodide ---------- */
 const PY_HELPERS = `
-import sys, io, contextlib, traceback, os, warnings
+import sys, io, contextlib, traceback, os, warnings, base64
 warnings.filterwarnings("ignore")
 _NS = {}
 def reset(lid, helper):
@@ -39,6 +39,12 @@ def reset(lid, helper):
     _NS[lid] = ns
 def run(lid, src):
     ns = _NS[lid]
+    if ("matplotlib" in src or ".plot(" in src) and "matplotlib.pyplot" not in sys.modules:
+        try:
+            import matplotlib
+            matplotlib.use("Agg")  # 그림은 figs()가 PNG로 꺼내 콘솔에 붙인다
+        except BaseException:
+            pass
     buf = io.StringIO()
     err = ""
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
@@ -53,6 +59,17 @@ def run(lid, src):
                     line = " (줄 " + str(fr.lineno) + ")"
             err = type(e).__name__ + ": " + str(e) + line
     return [buf.getvalue(), err]
+def figs():
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is None:
+        return []
+    out = []
+    for n in plt.get_fignums()[:4]:
+        buf = io.BytesIO()
+        plt.figure(n).savefig(buf, format="png", dpi=90, bbox_inches="tight")
+        out.append("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+    plt.close("all")
+    return out
 def write_data(files):
     os.makedirs("data", exist_ok=True)
     for k, v in files.items():
@@ -92,6 +109,14 @@ function ensureLesson(lesson, status) {
 }
 
 const pyRun = (lid, src) => pyodide.globals.get("run")(lid, src).toJs();
+/* 코드가 남긴 matplotlib 그림을 콘솔 아래에 붙인다 (없으면 아무것도 안 함) */
+function showFigs(con) {
+  for (const url of pyodide.globals.get("figs")().toJs()) {
+    const im = document.createElement("img");
+    im.src = url; im.alt = "그래프"; im.className = "fig";
+    con.appendChild(im);
+  }
+}
 
 /* 앞 문제를 건너뛰고 왔다면 정답 코드로 조용히 이어 붙여 변수·데이터를 준비한다 */
 function applyEarlier(lesson, idx) {
@@ -229,7 +254,7 @@ function renderLesson(lid, idx) {
   if (isDone(lid, idx)) resultArea.innerHTML = `<div class="result ok">✅ 이미 통과한 문제예요.</div>`;
 
   const busy = (b) => [bRun, bSubmit].forEach((x) => { x.disabled = b; });
-  const prepare = async () => { await ensureLesson(lesson, status); applyEarlier(lesson, idx); status(""); };
+  const prepare = async () => { await ensureLesson(lesson, status); applyEarlier(lesson, idx); pyodide.globals.get("figs")(); status(""); };
   const showError = (err, src) => {
     const s = document.createElement("div"); s.className = "bad";
     s.textContent = (src.includes("____") && ((err.startsWith("NameError") && err.includes("____")) || err.startsWith("SyntaxError")))
@@ -244,7 +269,8 @@ function renderLesson(lid, idx) {
       const [out, err] = pyRun(lid, editor.getValue());
       if (out) printLines(con, out);
       if (err) showError(err, editor.getValue());
-      if (!out && !err) con.innerHTML = `<span class="dim">(출력 없음) 값을 보려면 print(...)를 쓰세요.</span>`;
+      showFigs(con);
+      if (!out && !err && !con.querySelector("img")) con.innerHTML = `<span class="dim">(출력 없음) 값을 보려면 print(...)를 쓰세요.</span>`;
     } catch (e) { con.textContent = "엔진 오류: " + e.message; }
     busy(false);
   };
@@ -263,6 +289,7 @@ function renderLesson(lid, idx) {
         const [cout, cerr] = pyRun(lid, p.check);
         printLines(con, cout);
         if (cerr) { showError(cerr, ""); }
+        showFigs(con);
         const passed = cout.includes("✅") && !cout.includes("❌") && !cerr;
         if (passed) {
           markDone(lid, idx); applied[lid].add(idx);

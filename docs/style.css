@@ -68,3 +68,4 @@ button.run { background: var(--ok); color: #fff; border-color: var(--ok); }
 .status { color: var(--muted); font-size: 13px; }
 .nav2 { display: flex; justify-content: space-between; margin-top: 16px; }
 details.sol { margin: 10px 0; } details.sol summary { cursor: pointer; font-weight: 700; }
+.console img.fig { display: block; max-width: 100%; margin-top: 8px; border-radius: 6px; background: #fff; }

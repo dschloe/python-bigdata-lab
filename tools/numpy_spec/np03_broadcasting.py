@@ -31,7 +31,7 @@ a * b      # [10 40 90]
         "stub": "import numpy as np\n\nprice = np.array([1200, 800, 3000])\nqty = np.array([3, 5, 2])\namount = price ____ qty\ntotal = amount.____()\n",
         "solution": "import numpy as np\n\nprice = np.array([1200, 800, 3000])\nqty = np.array([3, 5, 2])\namount = price * qty\ntotal = amount.sum()\n",
         "check": 'check("amount", amount.tolist(), [3600, 4000, 6000])\ncheck("total", int(total), 13600)\n',
-        "explain": "`price * qty`는 같은 자리끼리 곱해 `[1200×3, 800×5, 3000×2]`를 만듭니다. 이것을 더하면 총액이고, 사실 이 계산(곱해서 더하기)은 4회차(선형대수 맛보기)에서 배울 **내적**과 같습니다.",
+        "explain": "`price * qty`는 같은 자리끼리 곱해 `[1200×3, 800×5, 3000×2]`를 만듭니다. 이것을 더하면 총액이고, 사실 이 계산(곱해서 더하기)은 numpy 4. 선형대수 맛보기에서 배울 **내적**과 같습니다.",
         "hints": [
             "같은 자리끼리 곱하는 연산자와 모두 더하는 메서드를 쓰세요.",
             "빈칸은 차례로 `*`, `sum`입니다.",

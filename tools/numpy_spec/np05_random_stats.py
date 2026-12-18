@@ -54,8 +54,8 @@ rng.uniform(-1, 1, size=5)      # -1 이상 1 미만 실수 5개
         "prompt": "- seed 42로 만든 `gen`으로 0~1 사이 실수를 3행 4열로 뽑아 `grid01`에 저장하세요. (빈칸 1개)\n- 같은 `gen`으로 5 이상 10 미만 실수 1000개를 뽑아 `waits`에 저장하세요. (빈칸 3개)",
         "stub": "gen = np.random.default_rng(42)\ngrid01 = gen.random(____)\nwaits = gen.uniform(____, ____, size=____)\n",
         "solution": "gen = np.random.default_rng(42)\ngrid01 = gen.random((3, 4))\nwaits = gen.uniform(5, 10, size=1000)\n",
-        "check": 'check("grid01 모양", grid01.shape, (3, 4))\ncheck("grid01 범위 [0, 1)", bool((grid01 >= 0).all() and (grid01 < 1).all()), True)\ncheck("waits 개수", waits.size, 1000)\ncheck("waits 범위 [5, 10)", bool((waits >= 5).all() and (waits < 10).all()), True)\n',
-        "explain": "`random((3, 4))`처럼 모양은 튜플로 줍니다. `uniform(5, 10, size=1000)`의 평균은 대략 범위의 가운데인 7.5 근처가 됩니다. `(조건).all()`은 모든 원소가 조건을 만족하는지 한 번에 확인하는 방법입니다.",
+        "check": 'check("grid01 모양", grid01.shape, (3, 4))\ncheck("grid01 값 (seed 42)", bool(np.allclose(grid01, np.random.default_rng(42).random((3, 4)))), True)\ncheck("waits 개수", waits.size, 1000)\ncheck("waits 값 (같은 gen으로 이어서)", bool(np.allclose(waits, np.random.default_rng(42).uniform(5, 10, size=1012)[12:])), True)\n',
+        "explain": "`random((3, 4))`처럼 모양은 튜플로 줍니다. `uniform(5, 10, size=1000)`의 평균은 대략 범위의 가운데인 7.5 근처가 됩니다. seed 42로 만든 생성기는 언제 실행해도 같은 수를 내므로, 채점은 같은 seed로 새로 만든 생성기의 값과 비교합니다. `grid01`의 12개를 먼저 뽑고 **이어서** `waits`를 뽑으므로, 순서를 바꾸거나 범위를 다르게 주면 값이 달라집니다.",
         "hints": [
             "3행 4열은 튜플 `(3, 4)`로 넘깁니다. `uniform`은 (최솟값, 최댓값, size=개수) 순서입니다.",
             "빈칸은 차례로 `(3, 4)`, `5`, `10`, `1000`입니다.",
@@ -77,7 +77,7 @@ x = rng.normal(0, 1, size=5)   # 표준정규분포에서 5개
         "prompt": "- seed 2024로 평균 170, 표준편차 6인 정규분포에서 10000개를 뽑아 `heights`에 저장하세요. (빈칸 3개)\n- 평균 ± 1 표준편차(164~176) 안에 든 비율을 `within1`에 저장하세요. 마스크의 평균이 곧 비율입니다. (빈칸 1개)",
         "stub": "rng_h = np.random.default_rng(2024)\nheights = rng_h.normal(____, ____, size=____)\nwithin1 = ((heights >= 164) & (heights <= 176)).____()\n",
         "solution": "rng_h = np.random.default_rng(2024)\nheights = rng_h.normal(170, 6, size=10000)\nwithin1 = ((heights >= 164) & (heights <= 176)).mean()\n",
-        "check": 'check("heights 개수", heights.size, 10000)\ncheck("표본 평균이 170 근처", bool(abs(heights.mean() - 170) < 0.5), True)\ncheck("표본 표준편차가 6 근처", bool(abs(heights.std() - 6) < 0.3), True)\ncheck("±1σ 비율이 약 68%", bool(abs(float(within1) - 0.6827) < 0.02), True)\n',
+        "check": 'check("heights 개수", heights.size, 10000)\ncheck("표본 평균이 170 근처", bool(abs(heights.mean() - 170) < 0.2), True)\ncheck("표본 표준편차가 6 근처", bool(abs(heights.std() - 6) < 0.1), True)\ncheck("±1σ 비율이 약 68%", bool(abs(float(within1) - 0.6827) < 0.02), True)\n',
         "explain": "`normal(170, 6, size=10000)`은 순서대로 평균·표준편차·개수입니다. True/False 마스크의 `mean()`은 True의 비율이므로 ±1σ 안에 든 사람의 비율이 되고, 이론값 약 0.6827에 가깝게 나옵니다. 개수를 100으로 줄여 보면 비율이 훨씬 크게 흔들리는 것도 확인해 보세요.",
         "hints": [
             "`normal`의 인자는 (평균, 표준편차, size=개수) 순서입니다. True의 비율은 마스크의 평균입니다.",
@@ -151,7 +151,7 @@ x[x.argsort()]       # [10 20 30]  (= np.sort(x))
         "stub": "players = np.array([\"가온\", \"나래\", \"다솜\", \"라온\", \"마루\", \"바다\"])\npoints = np.array([72, 95, 64, 88, 79, 91])\nsorted_pts = np.____(points)\ntop3_idx = points.argsort()[::____][:____]\ntop3_names = players[top3_idx]\n",
         "solution": "players = np.array([\"가온\", \"나래\", \"다솜\", \"라온\", \"마루\", \"바다\"])\npoints = np.array([72, 95, 64, 88, 79, 91])\nsorted_pts = np.sort(points)\ntop3_idx = points.argsort()[::-1][:3]\ntop3_names = players[top3_idx]\n",
         "check": 'check("sorted_pts", sorted_pts.tolist(), [64, 72, 79, 88, 91, 95])\ncheck("top3_idx", top3_idx.tolist(), [1, 5, 3])\ncheck("top3_names", top3_names.tolist(), ["나래", "바다", "라온"])\n',
-        "explain": "`argsort()`는 오름차순 인덱스 [2, 0, 4, 3, 5, 1]이고, `[::-1]`로 뒤집으면 큰 점수부터 [1, 5, 3, …]이 됩니다. 앞의 3개를 이름 배열에 넣으면 팬시 인덱싱(2회차)으로 상위 3명의 이름이 나옵니다. `np.sort`만 쓰면 점수는 알지만 누구의 점수인지는 잃어버립니다.",
+        "explain": "`argsort()`는 오름차순 인덱스 [2, 0, 4, 3, 5, 1]이고, `[::-1]`로 뒤집으면 큰 점수부터 [1, 5, 3, …]이 됩니다. 앞의 3개를 이름 배열에 넣으면 팬시 인덱싱(numpy 2. 인덱싱과 슬라이싱)으로 상위 3명의 이름이 나옵니다. `np.sort`만 쓰면 점수는 알지만 누구의 점수인지는 잃어버립니다.",
         "hints": [
             "정렬된 값은 `np.sort`. 오름차순 인덱스를 뒤집는 간격은 `-1`, 앞에서 몇 개를 자르나요?",
             "빈칸은 차례로 `sort`, `-1`, `3`입니다.",
@@ -174,8 +174,8 @@ coins = rng.integers(0, 2, size=1000)    # 0 또는 1
         "prompt": "- seed 2026으로 생성기 `rng_sim`을 만드세요. (처음부터 직접 작성)\n- ① 주사위 두 개를 100000번 던진 결과를 모양 `(100000, 2)`인 `dice`로 만드세요.\n- ② 매번의 두 눈의 합 `sums`(모양 `(100000,)`)를 구하세요.\n- ③ 합이 7인 비율 `p7`과 합의 평균 `mean_sum`을 구하세요.",
         "stub": "# 직접 작성\nrng_sim = None\ndice = None\nsums = None\np7 = None\nmean_sum = None\n",
         "solution": "rng_sim = np.random.default_rng(2026)\ndice = rng_sim.integers(1, 7, size=(100000, 2))\nsums = dice.sum(axis=1)\np7 = (sums == 7).mean()\nmean_sum = sums.mean()\n",
-        "check": 'check("① dice 모양", dice.shape, (100000, 2))\ncheck("② sums 범위 2~12", (sums.shape, int(sums.min()), int(sums.max())), ((100000,), 2, 12))\ncheck("③ p7 ≈ 1/6", bool(abs(float(p7) - 1 / 6) < 0.01), True)\ncheck("③ mean_sum ≈ 7", bool(abs(float(mean_sum) - 7) < 0.05), True)\n',
-        "explain": "`integers(1, 7, size=(100000, 2))`로 두 주사위를 한 번에 던지고, 행마다 더하려면 `axis=1`입니다(3회차). 마스크 `sums == 7`의 평균이 합이 7인 비율이며 1/6 ≈ 0.1667 근처가 나옵니다. 합의 기댓값은 3.5 + 3.5 = 7이라 평균도 7 가까이 나옵니다. 던지는 횟수를 100으로 줄여 결과가 얼마나 흔들리는지 비교해 보세요.",
+        "check": 'check("① dice 모양", dice.shape, (100000, 2))\ncheck("① seed 2026 결과", bool(np.array_equal(dice, np.random.default_rng(2026).integers(1, 7, size=(100000, 2)))), True)\ncheck("② sums 범위 2~12", (sums.shape, int(sums.min()), int(sums.max())), ((100000,), 2, 12))\ncheck("③ p7 ≈ 1/6", bool(abs(float(p7) - 1 / 6) < 0.01), True)\ncheck("③ mean_sum ≈ 7", bool(abs(float(mean_sum) - 7) < 0.05), True)\n',
+        "explain": "`integers(1, 7, size=(100000, 2))`로 두 주사위를 한 번에 던지고, 행마다 더하려면 `axis=1`입니다(numpy 3. 벡터 연산과 브로드캐스팅). 마스크 `sums == 7`의 평균이 합이 7인 비율이며 1/6 ≈ 0.1667 근처가 나옵니다. 합의 기댓값은 3.5 + 3.5 = 7이라 평균도 7 가까이 나옵니다. seed 2026이 같으면 던진 결과도 똑같으므로, 채점은 같은 seed로 새로 던진 결과와 비교합니다. 던지는 횟수를 100으로 줄여 결과가 얼마나 흔들리는지 비교해 보세요.",
         "hints": [
             "`rng_sim.integers(1, 7, size=(100000, 2))`로 던지고, 두 열을 더하려면 `sum(axis=1)`입니다. 비율은 마스크의 `mean()`입니다.",
             "`rng_sim = np.random.default_rng(2026)`, `dice = rng_sim.integers(1, 7, size=(100000, 2))`, `sums = dice.sum(axis=1)`, `p7 = (sums == 7).mean()`, `mean_sum = sums.mean()`",
