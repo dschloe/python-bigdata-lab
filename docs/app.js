@@ -232,7 +232,7 @@ function renderLesson(lid, idx) {
   const prepare = async () => { await ensureLesson(lesson, status); applyEarlier(lesson, idx); status(""); };
   const showError = (err, src) => {
     const s = document.createElement("div"); s.className = "bad";
-    s.textContent = (src.includes("____") && err.startsWith("NameError") && err.includes("____"))
+    s.textContent = (src.includes("____") && ((err.startsWith("NameError") && err.includes("____")) || err.startsWith("SyntaxError")))
       ? "❌ 빈칸(____)을 먼저 채워 주세요." : "❌ " + err;
     con.appendChild(s);
   };

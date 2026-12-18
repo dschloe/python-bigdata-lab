@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_DIR = ROOT / "tools" / "exercises_spec"
 BIGDATA_SPEC_DIR = ROOT / "tools" / "bigdata_spec"
+NUMPY_SPEC_DIR = ROOT / "tools" / "numpy_spec"
 
 # 공개 repo 주소 (Colab에서 data/ 폴더를 자동으로 내려받을 때 사용). repo를 만든 뒤 맞게 수정하세요.
 GITHUB_REPO = "dschloe/python-bigdata-lab"
@@ -140,6 +141,15 @@ def main() -> int:
         spec = load(path)
         for solved, folder, name in ((False, "exercises", "student"), (True, "solutions", "solution")):
             out = ROOT / folder / spec.SLUG / f"{name}.ipynb"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(build(spec, solved), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print("wrote", out.relative_to(ROOT))
+
+    # numpy 트랙: 데이터 파일 없이 numpy/exercises|solutions/<slug>/ 에 노트북만 만든다.
+    for path in sorted(NUMPY_SPEC_DIR.glob("np*.py")):
+        spec = load(path)
+        for solved, folder, name in ((False, "exercises", "student"), (True, "solutions", "solution")):
+            out = ROOT / "numpy" / folder / spec.SLUG / f"{name}.ipynb"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(build(spec, solved), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print("wrote", out.relative_to(ROOT))

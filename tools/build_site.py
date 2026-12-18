@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_notebooks import (  # noqa: E402
     BIGDATA_SPEC_DIR,
     CHECK_HELPER,
+    NUMPY_SPEC_DIR,
     ROOT,
     SPEC_DIR,
     load,
@@ -57,7 +58,7 @@ def lesson_from(spec, track: str, data: dict[str, str] | None = None) -> dict:
         "slug": spec.SLUG,
         "title": spec.TITLE,
         "intro": short_intro(spec.INTRO),
-        "packages": BIGDATA_PACKAGES if track == "bigdata" else [],
+        "packages": BIGDATA_PACKAGES if track == "bigdata" else ["numpy"] if track == "numpy" else [],
         "data": data or {},
         "problems": problems,
     }
@@ -72,6 +73,7 @@ def bigdata_data(spec) -> dict[str, str]:
 
 def main() -> int:
     py = [lesson_from(load(p), "python") for p in sorted(SPEC_DIR.glob("ex*.py"))]
+    npy = [lesson_from(load(p), "numpy") for p in sorted(NUMPY_SPEC_DIR.glob("np*.py"))]
     bd = []
     for p in sorted(BIGDATA_SPEC_DIR.glob("bd*.py")):
         spec = load(p)
@@ -87,6 +89,12 @@ def main() -> int:
                 "lessons": py,
             },
             {
+                "id": "numpy",
+                "title": "numpy",
+                "desc": "배열 만들기부터 브로드캐스팅, 선형대수, 난수와 기술통계까지. pandas와 머신러닝의 바탕.",
+                "lessons": npy,
+            },
+            {
                 "id": "bigdata",
                 "title": "빅데이터 분석기사 실기",
                 "desc": "작업형 1·2·3 유형을 직접 만든 가상 데이터로 연습하는 창작 모의문제.",
@@ -98,7 +106,7 @@ def main() -> int:
     out = DOCS / "content.json"
     out.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_prob = sum(len(le["problems"]) for t in content["tracks"] for le in t["lessons"])
-    print(f"wrote {out.relative_to(ROOT)}: 파이썬 {len(py)}회차, 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
+    print(f"wrote {out.relative_to(ROOT)}: 파이썬 {len(py)}회차, numpy {len(npy)}수업, 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
     return 0
 
 
