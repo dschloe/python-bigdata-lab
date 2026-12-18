@@ -40,8 +40,11 @@ def check(label, get, expected):
     except NameError:
         got = None
     except Exception as e:
-        print(f"❌ {label}: 실행 중 오류({type(e).__name__}) → 코드를 다시 확인해 보세요.")
-        return _show_hint(label)
+        # None을 그대로 두면 None.shape, None + 1 같은 오류가 납니다. 이것은 '아직 안 씀'으로 안내합니다.
+        if "'NoneType'" not in str(e):
+            print(f"❌ {label}: 실행 중 오류({type(e).__name__}) → 코드를 다시 확인해 보세요.")
+            return _show_hint(label)
+        got = None
     if got == expected:
         print(f"✅ {label}: 정답")
         return

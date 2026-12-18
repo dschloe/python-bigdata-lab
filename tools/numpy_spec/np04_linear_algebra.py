@@ -18,7 +18,7 @@ PROBLEMS = [
 
 $$u \\cdot v = u_1 v_1 + u_2 v_2 + \\cdots + u_n v_n$$
 
-내적은 두 벡터의 길이와 사잇각을 함께 반영하는 수로, 양수면 사잇각이 예각, 0이면 **수직(직교)**, 음수면 둔각입니다. 방향만 따로 재는 코사인 유사도는 이 회차 마지막 문제에서 다룹니다. numpy에서는 `np.dot(u, v)` 또는 `u @ v`로 씁니다.
+내적은 두 벡터의 길이와 사잇각을 함께 반영하는 수로, 양수면 사잇각이 예각, 0이면 **수직(직교)**, 음수면 둔각입니다. 방향만 따로 재는 코사인 유사도는 이 수업 마지막 문제에서 다룹니다. numpy에서는 `np.dot(u, v)` 또는 `u @ v`로 씁니다.
 
 ```python
 import numpy as np
@@ -33,7 +33,7 @@ u @ v      # 1*3 + 2*4 = 11
         "stub": "import numpy as np\n\nu = np.array([1, 2, 3])\nv = np.array([4, -5, 6])\nw = np.array([3, 0, -1])\nuv = u ____ v\nuw = np.____(u, w)\north = uw == ____\n",
         "solution": "import numpy as np\n\nu = np.array([1, 2, 3])\nv = np.array([4, -5, 6])\nw = np.array([3, 0, -1])\nuv = u @ v\nuw = np.dot(u, w)\north = uw == 0\n",
         "check": 'check("uv", int(uv), 12)\ncheck("uw", int(uw), 0)\ncheck("orth", bool(orth), True)\n',
-        "explain": "`u @ v` = 1×4 + 2×(−5) + 3×6 = 12입니다. `u`와 `w`는 3 + 0 − 3 = 0이라 직교합니다. 같은 계산을 `(u * v).sum()`으로도 할 수 있는데, 이것이 3회차의 원소별 곱과 내적의 관계입니다.",
+        "explain": "`u @ v` = 1×4 + 2×(−5) + 3×6 = 12입니다. `u`와 `w`는 3 + 0 − 3 = 0이라 직교합니다. 같은 계산을 `(u * v).sum()`으로도 할 수 있는데, 이것이 numpy 3. 벡터 연산과 브로드캐스팅의 원소별 곱과 내적의 관계입니다.",
         "hints": [
             "내적 연산자는 `@`, 함수는 `np.dot`입니다. 직교는 내적이 몇일 때인가요?",
             "빈칸은 차례로 `@`, `dot`, `0`입니다.",
@@ -172,11 +172,11 @@ np.linalg.solve(A, b)    # [2. 1.]
 코사인 유사도는 추천 시스템이나 문서 비교에서 "두 벡터가 얼마나 비슷한 방향인가"를 재는 데 그대로 쓰입니다.""",
         "title": "길이, 거리, 방향의 닮음",
         "level": "상",
-        "prompt": "- `a = [1, 2, 2]`, `b = [2, 2, 1]`, 점 `p = [1, 1]`, `q = [4, 5]`가 주어져 있습니다. (처음부터 직접 작성)\n- ① `a`의 노름을 `len_a`에 저장하세요.\n- ② `a` 방향의 단위벡터를 `unit_a`에 저장하세요.\n- ③ 두 점 `p`, `q` 사이의 거리를 `dist_pq`에 저장하세요.\n- ④ `a`와 `b`의 코사인 유사도를 `cos_ab`에 저장하세요.",
-        "stub": "a = np.array([1, 2, 2])\nb = np.array([2, 2, 1])\np = np.array([1, 1])\nq = np.array([4, 5])\n# 직접 작성\nlen_a = None\nunit_a = None\ndist_pq = None\ncos_ab = None\n",
-        "solution": "a = np.array([1, 2, 2])\nb = np.array([2, 2, 1])\np = np.array([1, 1])\nq = np.array([4, 5])\nlen_a = np.linalg.norm(a)\nunit_a = a / len_a\ndist_pq = np.linalg.norm(p - q)\ncos_ab = (a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))\n",
+        "prompt": "- `a = [1, 2, 2]`, `b = [4, 4, 2]`, 점 `p = [1, 1]`, `q = [4, 5]`가 주어져 있습니다. (처음부터 직접 작성)\n- ① `a`의 노름을 `len_a`에 저장하세요.\n- ② `a` 방향의 단위벡터를 `unit_a`에 저장하세요.\n- ③ 두 점 `p`, `q` 사이의 거리를 `dist_pq`에 저장하세요.\n- ④ `a`와 `b`의 코사인 유사도를 `cos_ab`에 저장하세요.",
+        "stub": "a = np.array([1, 2, 2])\nb = np.array([4, 4, 2])\np = np.array([1, 1])\nq = np.array([4, 5])\n# 직접 작성\nlen_a = None\nunit_a = None\ndist_pq = None\ncos_ab = None\n",
+        "solution": "a = np.array([1, 2, 2])\nb = np.array([4, 4, 2])\np = np.array([1, 1])\nq = np.array([4, 5])\nlen_a = np.linalg.norm(a)\nunit_a = a / len_a\ndist_pq = np.linalg.norm(p - q)\ncos_ab = (a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))\n",
         "check": 'check("① len_a", round(float(len_a), 4), 3.0)\ncheck("② unit_a", np.round(unit_a, 4).tolist(), [0.3333, 0.6667, 0.6667])\ncheck("② unit_a 길이 1", round(float(np.linalg.norm(unit_a)), 4), 1.0)\ncheck("③ dist_pq", round(float(dist_pq), 4), 5.0)\ncheck("④ cos_ab", round(float(cos_ab), 4), 0.8889)\n',
-        "explain": "`a`의 길이는 √(1 + 4 + 4) = 3이므로 단위벡터는 [1/3, 2/3, 2/3]입니다. `p − q = [−3, −4]`의 길이는 5(3·4·5 직각삼각형)입니다. `a · b` = 2 + 4 + 2 = 8이고 두 벡터의 길이가 모두 3이라 코사인 유사도는 8/9 ≈ 0.8889로, 꽤 비슷한 방향입니다.",
+        "explain": "`a`의 길이는 √(1 + 4 + 4) = 3이므로 단위벡터는 [1/3, 2/3, 2/3]입니다. `p − q = [−3, −4]`의 길이는 5(3·4·5 직각삼각형)입니다. `a · b` = 4 + 8 + 4 = 16이고, `a`의 길이는 3, `b`의 길이는 √(16 + 16 + 4) = 6이라 코사인 유사도는 16/(3 × 6) = 8/9 ≈ 0.8889로, 꽤 비슷한 방향입니다. 분모에 두 노름을 **모두** 곱해야 합니다. `a`의 노름만 두 번 쓰면 16/9 ≈ 1.78처럼 1을 넘는 틀린 값이 나옵니다. `b`는 `[2, 2, 1]`을 두 배로 늘린 벡터라 길이가 달라도 코사인 유사도는 `[2, 2, 1]`과 같습니다. 코사인 유사도는 길이가 아니라 방향만 봅니다.",
         "hints": [
             "노름은 `np.linalg.norm(벡터)`입니다. 단위벡터는 벡터 ÷ 노름, 거리는 `norm(p - q)`, 코사인 유사도는 내적 ÷ (두 노름의 곱)입니다.",
             "`len_a = np.linalg.norm(a)`, `unit_a = a / len_a`, `dist_pq = np.linalg.norm(p - q)`, `cos_ab = (a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))`",
