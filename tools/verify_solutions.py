@@ -37,6 +37,8 @@ def main() -> int:
     paths = sorted((ROOT / "solutions").glob("*/solution.ipynb")) + sorted(
         (ROOT / "numpy" / "solutions").glob("*/solution.ipynb")
     ) + sorted((ROOT / "pandas" / "solutions").glob("*/solution.ipynb")) + sorted(
+        (ROOT / "textmining" / "solutions").glob("*/solution.ipynb")
+    ) + sorted(
         (ROOT / "bigdata" / "solutions").glob("*/solution.ipynb")
     )
     if not paths:
