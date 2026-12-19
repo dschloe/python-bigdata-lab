@@ -24,6 +24,9 @@ def run(nb_path: Path) -> bool:
             for cell in nb["cells"]:
                 if cell["cell_type"] == "code":
                     exec("".join(cell["source"]), ns)
+                    _plt = sys.modules.get("matplotlib.pyplot")
+                    if _plt is not None and len(_plt.get_fignums()) > 20:
+                        _plt.close("all")
     finally:
         os.chdir(prev)
     out = buf.getvalue()
@@ -41,6 +44,10 @@ def main() -> int:
     ) + sorted(
         (ROOT / "bigdata" / "solutions").glob("*/solution.ipynb")
     )
+    for track in ("viz", "stats", "regression"):
+        paths += sorted((ROOT / track / "solutions").glob("*/solution.ipynb"))
+    if len(sys.argv) > 1:  # 일부만: python tools/verify_solutions.py viz
+        paths = [p for p in paths if any(a in str(p) for a in sys.argv[1:])]
     if not paths:
         print("검증할 정답 노트북이 없습니다.")
         return 1

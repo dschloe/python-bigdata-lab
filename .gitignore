@@ -13,3 +13,4 @@ result.csv
 visit_summary.csv
 visit_summary_idx.csv
 clean_visits.csv
+node_modules/

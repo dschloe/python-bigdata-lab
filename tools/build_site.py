@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_notebooks import (  # noqa: E402
     BIGDATA_SPEC_DIR,
     CHECK_HELPER,
+    DATA_TRACKS,
     NUMPY_SPEC_DIR,
     PANDAS_SPEC_DIR,
     ROOT,
@@ -34,6 +36,22 @@ BIGDATA_PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn"]
 PANDAS_PACKAGES = ["numpy", "pandas"]
 # pandas 트랙에 함께 싣는 빅분기 입문 수업 (같은 id를 써서 기록·링크가 한 곳으로 모인다)
 PANDAS_INTRO = ["p0_01_series_dataframe", "p0_02_select_filter", "p0_03_clean_transform", "p0_04_groupby_merge"]
+
+
+DATA_TRACK_INFO = {
+    "viz": {
+        "title": "시각화",
+        "desc": "matplotlib의 Figure·Axes부터 선·막대·히스토그램·산점도, 여러 칸, 꾸미기, seaborn까지. 채점은 그림 객체(제목·축·선과 막대 개수·그린 값)로.",
+    },
+    "stats": {
+        "title": "통계 실습",
+        "desc": "확률·분포·표본분포·추정·검정을 numpy 시뮬레이션과 scipy로 직접 계산해 이론 글의 숫자를 다시 확인한다.",
+    },
+    "regression": {
+        "title": "회귀 실습",
+        "desc": "최소제곱에서 다중회귀, 로지스틱·포아송, 릿지·라쏘·엘라스틱넷까지 numpy로 직접 계산하며 이론 글과 짝을 맞춘다.",
+    },
+}
 
 
 def packages_for(track: str, slug: str) -> list[str]:
@@ -64,6 +82,8 @@ def lesson_from(spec, track: str, data: dict[str, str] | None = None) -> dict:
                 "check": f"_hints = {p['hints']!r}\n{thunkify(p['check'])}",
                 "hints": p["hints"],
                 "explain": p.get("explain", ""),
+                # 그럴듯한 오답 코드: tools/pyodide_check 가 채점에서 ❌로 떨어지는지 본다 (daylang 가져오기에서는 뺀다).
+                **({"wrong": p["wrong"]} if p.get("wrong") else {}),
             }
         )
     return {
@@ -71,9 +91,14 @@ def lesson_from(spec, track: str, data: dict[str, str] | None = None) -> dict:
         "slug": spec.SLUG,
         "title": spec.TITLE,
         "intro": short_intro(spec.INTRO),
-        "packages": packages_for(track, spec.SLUG)
+        # 스펙이 PACKAGES를 적으면 그대로 쓴다 (데이터 분석 트랙: scipy·seaborn은 그 수업에서만).
+        "packages": list(spec.PACKAGES)
+        if hasattr(spec, "PACKAGES")
+        else packages_for(track, spec.SLUG)
         + (["matplotlib"] if any("matplotlib" in p["solution"] or ".plot(" in p["solution"] for p in spec.PROBLEMS) else []),
         "data": data or {},
+        # 짝이 되는 이론 글 (daylang /data/papers/<slug>). 사이트는 date가 지난 뒤에만 링크를 건다.
+        **({"paper": spec.PAPER} if hasattr(spec, "PAPER") else {}),
         "problems": problems,
     }
 
@@ -101,6 +126,14 @@ def main() -> int:
     pandas_lessons = [by_slug[s] for s in PANDAS_INTRO] + pd_new
 
     tm = [lesson_from(load(p), "textmining") for p in sorted(TEXTMINING_SPEC_DIR.glob("tm*.py"))]
+    data_tracks = []
+    for track, spec_dir, prefix in DATA_TRACKS:
+        lessons = []
+        for p in sorted(spec_dir.glob(f"{prefix}*.py")):
+            spec = load(p)
+            lessons.append(lesson_from(spec, track, bigdata_data(spec) if hasattr(spec, "generate") else {}))
+        if lessons:
+            data_tracks.append({"id": track, **DATA_TRACK_INFO[track], "lessons": lessons})
 
     content = {
         "helper": CHECK_HELPER,
@@ -135,13 +168,17 @@ def main() -> int:
                 "desc": "작업형 1·2·3 유형을 직접 만든 가상 데이터로 연습하는 창작 모의문제.",
                 "lessons": bd,
             },
+            *data_tracks,
         ],
     }
     DOCS.mkdir(exist_ok=True)
-    out = DOCS / "content.json"
+    # LAB_CONTENT_OUT: 여러 작업이 동시에 돌 때 docs/content.json 대신 다른 파일에 쓴다.
+    out = Path(os.environ["LAB_CONTENT_OUT"]).resolve() if os.environ.get("LAB_CONTENT_OUT") else DOCS / "content.json"
     out.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_prob = len({(le["id"], i) for t in content["tracks"] for le in t["lessons"] for i in range(len(le["problems"]))})
-    print(f"wrote {out.relative_to(ROOT)}: 파이썬 {len(py)}회차, numpy {len(npy)}수업, pandas {len(pandas_lessons)}수업(입문 {len(PANDAS_INTRO)} 공유), 텍스트 마이닝 {len(tm)}수업, 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
+    for t in data_tracks:
+        print(f"  {t['title']}: {len(t['lessons'])}수업 {sum(len(le['problems']) for le in t['lessons'])}문제")
+    print(f"wrote {out}: 파이썬 {len(py)}회차, numpy {len(npy)}수업, pandas {len(pandas_lessons)}수업(입문 {len(PANDAS_INTRO)} 공유), 텍스트 마이닝 {len(tm)}수업, 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
     return 0
 
 

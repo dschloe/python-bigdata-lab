@@ -96,7 +96,12 @@ function ensureLesson(lesson, status) {
       const need = lesson.packages.filter((p) => !loadedPkgs.has(p));
       if (need.length) {
         status("라이브러리를 불러오는 중… (" + need.join(", ") + ") 처음 한 번만 1분 정도 걸릴 수 있어요");
-        await pyodide.loadPackage(need);
+        // seaborn은 Pyodide 기본 패키지가 아니라 PyPI에서 micropip으로 받는다 (순수 파이썬, 그 수업에서만).
+        const PYPI = ["seaborn"];
+        const builtin = need.filter((p) => !PYPI.includes(p));
+        const pypi = need.filter((p) => PYPI.includes(p));
+        await pyodide.loadPackage(pypi.length ? [...builtin, "micropip"] : builtin);
+        if (pypi.length) await pyodide.pyimport("micropip").install(pypi);
         need.forEach((p) => loadedPkgs.add(p));
       }
       pyodide.globals.get("reset")(lesson.id, CONTENT.helper);

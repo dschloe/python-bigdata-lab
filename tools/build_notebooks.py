@@ -18,6 +18,12 @@ BIGDATA_SPEC_DIR = ROOT / "tools" / "bigdata_spec"
 NUMPY_SPEC_DIR = ROOT / "tools" / "numpy_spec"
 PANDAS_SPEC_DIR = ROOT / "tools" / "pandas_spec"
 TEXTMINING_SPEC_DIR = ROOT / "tools" / "textmining_spec"
+# 데이터 분석 트랙 (daylang 데이터 분석 탭): (트랙 id, 스펙 폴더, 파일 접두어). 노트북은 <트랙 id>/exercises|solutions/<slug>/
+DATA_TRACKS = [
+    ("viz", ROOT / "tools" / "viz_spec", "vz"),
+    ("stats", ROOT / "tools" / "stats_spec", "st"),
+    ("regression", ROOT / "tools" / "regression_spec", "rg"),
+]
 
 # 공개 repo 주소 (Colab에서 data/ 폴더를 자동으로 내려받을 때 사용). repo를 만든 뒤 맞게 수정하세요.
 GITHUB_REPO = "dschloe/python-bigdata-lab"
@@ -97,9 +103,9 @@ def thunkify(check_src: str) -> str:
     return "\n".join(out)
 
 
-def data_setup_cell(slug: str, files: list[str]) -> str:
+def data_setup_cell(slug: str, files: list[str], folder: str = "bigdata") -> str:
     """Colab 등에서 data/ 가 없을 때 GitHub에서 내려받는 셀."""
-    base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{BRANCH}/bigdata/exercises/{slug}/data/"
+    base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{BRANCH}/{folder}/exercises/{slug}/data/"
     return (
         "# 📦 데이터 준비 (data 폴더가 없으면 내려받습니다)\n"
         "import os\n"
@@ -114,14 +120,14 @@ def data_setup_cell(slug: str, files: list[str]) -> str:
     )
 
 
-def build(spec, solved: bool, data_files: list[str] | None = None) -> dict:
+def build(spec, solved: bool, data_files: list[str] | None = None, folder: str = "bigdata") -> dict:
     kind = "정답·해설" if solved else "문제"
     cells = [
         md(f"# {spec.TITLE} — {kind}\n\n{spec.INTRO}"),
         code(CHECK_HELPER),
     ]
     if data_files:
-        cells.append(code(data_setup_cell(spec.SLUG, data_files)))
+        cells.append(code(data_setup_cell(spec.SLUG, data_files, folder)))
     for i, p in enumerate(spec.PROBLEMS, 1):
         assert len(p["hints"]) == 2, f"{spec.SLUG} 문제 {i}: 힌트는 2단계여야 합니다"
         if p.get("concept"):
@@ -180,6 +186,23 @@ def main() -> int:
             out = base / f"{name}.ipynb"
             out.write_text(json.dumps(build(spec, solved, files), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print("wrote", out.relative_to(ROOT))
+
+    # 데이터 분석 트랙(시각화·통계·회귀): pandas 트랙과 같이 data/ 에 합성 데이터(csv)를 둔다 (없으면 생략).
+    for track, spec_dir, prefix in DATA_TRACKS:
+        for path in sorted(spec_dir.glob(f"{prefix}*.py")):
+            spec = load(path)
+            for solved, folder, name in ((False, "exercises", "student"), (True, "solutions", "solution")):
+                base = ROOT / track / folder / spec.SLUG
+                base.mkdir(parents=True, exist_ok=True)
+                files = []
+                if hasattr(spec, "generate"):
+                    data_dir = base / "data"
+                    data_dir.mkdir(exist_ok=True)
+                    spec.generate(data_dir)
+                    files = sorted(p.name for p in data_dir.glob("*.csv"))
+                out = base / f"{name}.ipynb"
+                out.write_text(json.dumps(build(spec, solved, files, track), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                print("wrote", out.relative_to(ROOT))
 
     # 빅분기 트랙: 스펙에 generate(outdir) 가 있으면 합성 데이터(csv)를 생성해 각 폴더의 data/ 에 둔다.
     for path in sorted(BIGDATA_SPEC_DIR.glob("bd*.py")):

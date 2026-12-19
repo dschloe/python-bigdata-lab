@@ -1,0 +1,7 @@
+{
+  "name": "pyodide-check",
+  "private": true,
+  "type": "module",
+  "description": "브라우저와 같은 Pyodide 0.27.2에서 정답(✅)과 오답(❌)을 확인한다. npm install 후 node check.mjs viz",
+  "dependencies": { "pyodide": "0.27.2" }
+}
