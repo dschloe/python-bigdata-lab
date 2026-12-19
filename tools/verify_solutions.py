@@ -39,6 +39,10 @@ def main() -> int:
     ) + sorted((ROOT / "pandas" / "solutions").glob("*/solution.ipynb")) + sorted(
         (ROOT / "bigdata" / "solutions").glob("*/solution.ipynb")
     )
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import ai_tracks  # 인공지능 트랙 (ai/solutions)
+
+    paths += ai_tracks.solution_paths()
     if not paths:
         print("검증할 정답 노트북이 없습니다.")
         return 1

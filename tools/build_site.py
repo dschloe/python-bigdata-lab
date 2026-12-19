@@ -36,6 +36,10 @@ PANDAS_INTRO = ["p0_01_series_dataframe", "p0_02_select_filter", "p0_03_clean_tr
 
 
 def packages_for(track: str, slug: str) -> list[str]:
+    import ai_tracks
+
+    if ai_tracks.packages_for(track):
+        return ai_tracks.packages_for(track)
     if track == "pandas" or (track == "bigdata" and slug.startswith("p0_")):
         return PANDAS_PACKAGES  # 입문 수업은 scipy·scikit-learn(약 15MB)을 받지 않는다
     if track == "bigdata":
@@ -128,7 +132,15 @@ def main() -> int:
             },
         ],
     }
+    # 인공지능 트랙은 따로 docs/content-ai.json 에도 쓴다 (daylang이 lab-ai.json 으로 가져감).
+    import ai_tracks
+
+    ai = ai_tracks.site_tracks(lesson_from)
+    content["tracks"] += ai
     DOCS.mkdir(exist_ok=True)
+    (DOCS / "content-ai.json").write_text(
+        json.dumps({"helper": CHECK_HELPER, "tracks": ai}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
     out = DOCS / "content.json"
     out.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_prob = len({(le["id"], i) for t in content["tracks"] for le in t["lessons"] for i in range(len(le["problems"]))})
