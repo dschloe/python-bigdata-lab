@@ -216,6 +216,11 @@ def main() -> int:
             out = base / f"{name}.ipynb"
             out.write_text(json.dumps(build(spec, solved, files), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print("wrote", out.relative_to(ROOT))
+
+    # 인공지능 트랙(분류·회귀 예측·군집·이미지): tools/ai_tracks.py 가 ai/ 아래에 만든다.
+    import ai_tracks
+
+    ai_tracks.build_notebooks()
     return 0
 
 

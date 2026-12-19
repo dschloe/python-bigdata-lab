@@ -46,6 +46,10 @@ def main() -> int:
     )
     for track in ("viz", "stats", "regression"):
         paths += sorted((ROOT / track / "solutions").glob("*/solution.ipynb"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import ai_tracks  # 인공지능 트랙 (ai/solutions)
+
+    paths += ai_tracks.solution_paths()
     if len(sys.argv) > 1:  # 일부만: python tools/verify_solutions.py viz
         paths = [p for p in paths if any(a in str(p) for a in sys.argv[1:])]
     if not paths:
