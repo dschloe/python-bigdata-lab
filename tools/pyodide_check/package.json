@@ -1,0 +1,9 @@
+{
+  "name": "pyodide-check",
+  "private": true,
+  "type": "module",
+  "description": "AI 트랙 문항을 사이트와 같은 Pyodide 0.27.2에서 돌려 정답 통과·빈칸/오답 실패를 확인",
+  "dependencies": {
+    "pyodide": "0.27.2"
+  }
+}
