@@ -102,7 +102,7 @@ np.full((2, 2), 9)         # [[9 9] [9 9]]
         "prompt": "- 0으로 채운 4행 5열 정수 배열 `seats`를 만드세요. 모양 튜플과 자료형을 채웁니다. (빈칸 2개)\n- 1.0으로 채운 길이 6의 실수 배열 `weights`를 만드세요. (빈칸 1개)\n- 모든 값이 50인 2행 3열 배열 `base`를 만드세요. (빈칸 1개)",
         "stub": "seats = np.zeros(____, dtype=____)\nweights = np.____(6)\nbase = np.full((2, 3), ____)\n",
         "solution": "seats = np.zeros((4, 5), dtype=int)\nweights = np.ones(6)\nbase = np.full((2, 3), 50)\n",
-        "check": 'check("seats 모양", seats.shape, (4, 5))\ncheck("seats 정수형", (seats.dtype.kind, int(seats.sum())), ("i", 0))\ncheck("weights", weights.tolist(), [1.0, 1.0, 1.0, 1.0, 1.0, 1.0])\ncheck("base", base.tolist(), [[50, 50, 50], [50, 50, 50]])\n',
+        "check": 'check("seats 모양", seats.shape, (4, 5))\ncheck("seats 정수형", (seats.dtype.kind, int(seats.sum())), ("i", 0))\ncheck("weights", weights.tolist(), [1.0, 1.0, 1.0, 1.0, 1.0, 1.0])\ncheck("weights 실수형", weights.dtype.kind, "f")\ncheck("base", base.tolist(), [[50, 50, 50], [50, 50, 50]])\n',
         "explain": "`np.zeros((4, 5))`처럼 모양은 괄호를 한 겹 더 씌운 튜플로 줍니다. `np.zeros(4, 5)`라고 쓰면 5가 자료형 자리로 들어가 오류가 납니다. `dtype=int`를 주면 0.0이 아닌 정수 0으로 채워집니다.",
         "hints": [
             "2차원 모양은 `(행, 열)` 튜플로 넘기고, 정수형은 `dtype=int`입니다. 1로 채우는 함수 이름은 zeros의 짝입니다.",
