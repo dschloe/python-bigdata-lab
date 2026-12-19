@@ -1,4 +1,4 @@
-"""스펙(tools/exercises_spec, tools/bigdata_spec)에서 웹사이트용 docs/content.json 을 만든다.
+"""스펙(tools/*_spec)에서 웹사이트용 docs/content.json 을 만든다.
 
 사용법:  python tools/build_site.py
 - 정적 파일(index.html, app.js, style.css)은 docs/ 에 직접 들어 있다.
@@ -20,6 +20,7 @@ from build_notebooks import (  # noqa: E402
     PANDAS_SPEC_DIR,
     ROOT,
     SPEC_DIR,
+    TEXTMINING_SPEC_DIR,
     load,
     thunkify,
 )
@@ -99,6 +100,8 @@ def main() -> int:
     by_slug = {le["slug"]: le for le in bd}
     pandas_lessons = [by_slug[s] for s in PANDAS_INTRO] + pd_new
 
+    tm = [lesson_from(load(p), "textmining") for p in sorted(TEXTMINING_SPEC_DIR.glob("tm*.py"))]
+
     content = {
         "helper": CHECK_HELPER,
         "tracks": [
@@ -121,6 +124,12 @@ def main() -> int:
                 "lessons": pandas_lessons,
             },
             {
+                "id": "textmining",
+                "title": "텍스트 마이닝",
+                "desc": "정제와 정규식, 한국어 어절·음절·자모, 형태소 표와 응집 점수, BPE 하위 단어까지. 표준 라이브러리로 직접 구현.",
+                "lessons": tm,
+            },
+            {
                 "id": "bigdata",
                 "title": "빅데이터 분석기사 실기",
                 "desc": "작업형 1·2·3 유형을 직접 만든 가상 데이터로 연습하는 창작 모의문제.",
@@ -132,7 +141,7 @@ def main() -> int:
     out = DOCS / "content.json"
     out.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_prob = len({(le["id"], i) for t in content["tracks"] for le in t["lessons"] for i in range(len(le["problems"]))})
-    print(f"wrote {out.relative_to(ROOT)}: 파이썬 {len(py)}회차, numpy {len(npy)}수업, pandas {len(pandas_lessons)}수업(입문 {len(PANDAS_INTRO)} 공유), 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
+    print(f"wrote {out.relative_to(ROOT)}: 파이썬 {len(py)}회차, numpy {len(npy)}수업, pandas {len(pandas_lessons)}수업(입문 {len(PANDAS_INTRO)} 공유), 텍스트 마이닝 {len(tm)}수업, 빅분기 {len(bd)}세트, 문제 {n_prob}개, {out.stat().st_size // 1024} KB")
     return 0
 
 
