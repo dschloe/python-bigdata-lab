@@ -147,7 +147,7 @@ d.weekday() < 5                 # False → 주말
         "prompt": "- `add_business_days(start, n)`은 `start` 다음 날부터 세어 평일만 `n`일 지난 날짜를 돌려줍니다. (공휴일은 생각하지 않음)\n- 하루씩 넘기는 부분과 평일 조건을 완성하세요. (빈칸 2개)",
         "stub": "from datetime import date, timedelta\n\ndef add_business_days(start, n):\n    d = start\n    while n > 0:\n        d = d + timedelta(days=____)\n        if d.weekday() < ____:\n            n -= 1\n    return d\n\nrequest_day = date(2026, 12, 18)   # 금요일 접수\ndue = add_business_days(request_day, 4)\n",
         "solution": "from datetime import date, timedelta\n\ndef add_business_days(start, n):\n    d = start\n    while n > 0:\n        d = d + timedelta(days=1)\n        if d.weekday() < 5:\n            n -= 1\n    return d\n\nrequest_day = date(2026, 12, 18)   # 금요일 접수\ndue = add_business_days(request_day, 4)\n",
-        "check": 'check("due", due, date(2026, 12, 24))\ncheck("월요일 접수 3영업일", add_business_days(date(2026, 3, 2), 3), date(2026, 3, 5))\n',
+        "check": 'check("due", due, date(2026, 12, 24))\ncheck("월요일 접수 3영업일", add_business_days(date(2026, 3, 2), 3), date(2026, 3, 5))\ncheck("금요일 접수 1영업일(접수일은 세지 않음)", add_business_days(date(2026, 12, 18), 1), date(2026, 12, 21))\ncheck("토요일 접수 1영업일", add_business_days(date(2026, 12, 19), 1), date(2026, 12, 21))\n',
         "explain": "금요일(12/18)에 접수하면 토·일(19, 20일)은 건너뛰고 월 21, 화 22, 수 23, 목 24일을 세어 12월 24일이 마감입니다. `weekday() < 5`가 월~금만 참이 되는 조건입니다. 그냥 `timedelta(days=4)`를 더했다면 22일(화)이 나와 주말 이틀만큼 틀립니다.",
         "hints": [
             "하루씩 앞으로 가려면 며칠을 더해야 할까요? 평일은 요일 번호가 0~4이니, '몇보다 작다'로 쓸 수 있어요.",
