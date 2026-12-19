@@ -40,3 +40,9 @@ LAB_CONTENT_OUT=/tmp/<내이름>.json $PY tools/build_site.py
 cd tools/pyodide_check && LAB_CONTENT_OUT=/tmp/<내이름>.json node check.mjs <수업 id 일부> ...
 ```
 `check.mjs`는 브라우저와 같은 Pyodide 0.27.2(numpy 2.0.2, pandas 2.2.3, matplotlib 3.8.4, scipy 1.14.1, seaborn 0.13.2)로 정답 ✅와 오답 ❌를 본다. 로컬 venv(pandas 3, numpy 2.5)와 결과가 다르면 둘 다 통과하게 고친다. `docs/content.json`은 직접 만들지 말고 `LAB_CONTENT_OUT`을 쓴다. git 커밋은 하지 않는다.
+
+## 작성하며 알게 된 것 (2026-12-19)
+- check에 import 줄을 쓰지 않는다(빌드의 thunkify가 깨짐). 문제 코드가 만든 이름만 쓴다.
+- Pyodide는 32비트라 np.bincount가 int64 입력에서 실패한다. 쓰지 않는다.
+- 수식($…$, $$…$$)은 daylang 수업 화면이 KaTeX로 그린다. 이 저장소의 GitHub Pages 화면은 그대로 보이므로, 말로 풀 수 있으면 말로 쓴다.
+- 전체 build_notebooks.py를 돌리면 bigdata/*/t1_03_outlier_scale/data/sensor_readings.csv가 로컬 numpy 판 차이로 한 줄 바뀐다. 커밋하지 않고 git checkout으로 되돌린다.
