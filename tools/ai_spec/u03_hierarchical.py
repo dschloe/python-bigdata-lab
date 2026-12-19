@@ -107,14 +107,14 @@ check("가로선(합치기) 개수", len(d["icoord"]), 7)
 check("가장 높은 합치기(반올림)", round(float(max(max(c) for c in d["dcoord"])), 2), 30.26)
 check("y축 이름", ax3.get_ylabel(), 'height')""",
         "hints": ["'마지막 p개'를 뜻하는 방식 이름은 `\"lastp\"`이고, p에는 잎 수를 줍니다.", "빈칸은 `\"lastp\"`와 `8`입니다."],
-        "explain": "잎 8개 위로 합치기 7번이 그려지고, 맨 위 가로선의 높이는 30.26입니다. 아래쪽 네 무리 안의 합치기는 5보다 낮게 촘촘히 붙어 있고, 그 위로 긴 세로선이 뻗어 있습니다. 긴 세로선은 '이 무리들은 오래 따로 지냈다', 즉 서로 멀다는 뜻입니다.",
+        "explain": "잎 8개 위로 합치기 7번이 그려지고, 맨 위 가로선의 높이는 30.26입니다. 아래쪽 네 무리 안의 합치기는 모두 6보다 낮게(3.7~5.7) 촘촘히 붙어 있고, 그 위로 긴 세로선이 뻗어 있습니다. 긴 세로선은 '이 무리들은 오래 따로 지냈다', 즉 서로 멀다는 뜻입니다.",
         "wrong": ['import matplotlib.pyplot as plt\nfrom scipy.cluster.hierarchy import dendrogram\n\nfig3, ax3 = plt.subplots()\nd = dendrogram(L, truncate_mode="level", p=8, ax=ax3)\nax3.set_ylabel("height")\n'],
     },
     {
         "concept": """\
 ---
 ## 🔹 높이로 자르기
-덴드로그램에 가로로 칼금을 그으면, 칼금이 지나가는 세로선 수가 곧 무리 수입니다. `criterion="distance"`는 '이 높이보다 낮은 합치기만 인정'한다는 뜻입니다.
+덴드로그램에 가로로 칼금을 그으면, 칼금이 지나가는 세로선 수가 곧 무리 수입니다. `criterion="distance"`는 '이 높이 이하의 합치기만 인정'한다는 뜻입니다.
 
 ```python
 fcluster(L, t=10, criterion="distance")   # 높이 10에서 자르기
@@ -127,7 +127,7 @@ fcluster(L, t=10, criterion="distance")   # 높이 10에서 자르기
         "check": """\
 check("높이별 무리 수", n_at, {2: 19, 5: 5, 10: 4, 20: 4, 30: 2})""",
         "hints": ["높이로 자르는 기준은 `\"distance\"`이고, 서로 다른 번호의 개수는 `np.unique`로 셉니다.", "빈칸은 `\"distance\"`와 `np.unique(lab)`입니다."],
-        "explain": "높이 10에서 20까지 넓은 구간에서 무리 수가 4로 그대로입니다. 5.67에서 20.66 사이의 긴 빈칸 덕분입니다. 높이 2에서는 무리 안까지 잘게 쪼개져 19개, 30에서는 두 개만 남습니다. 기준을 `\"maxclust\"`로 두면 t를 무리 수로 읽어 전혀 다른 결과가 됩니다.",
+        "explain": "높이 10에서 20까지 넓은 구간에서 무리 수가 4로 그대로입니다. 5.67에서 20.66 사이의 긴 빈칸 덕분입니다. 높이 5에서는 5개인데, 네 무리 중 하나가 안에서 5.67 높이에 합쳐지므로 그 합치기가 인정되지 않아 둘로 남기 때문입니다. 높이 2에서는 무리 안까지 잘게 쪼개져 19개, 30에서는 두 개만 남습니다. 기준을 `\"maxclust\"`로 두면 t를 무리 수로 읽어 전혀 다른 결과가 됩니다.",
         "wrong": ['n_at = {}\nfor t in [2, 5, 10, 20, 30]:\n    lab = fcluster(L, t=t, criterion="maxclust")\n    n_at[t] = int(len(np.unique(lab)))\n'],
     },
     {
@@ -157,7 +157,7 @@ AgglomerativeClustering(n_clusters=2, linkage="single").fit_predict(Xm)
 check("연결 방법별 ARI", ari_by, {'ward': 0.399, 'average': 0.517, 'single': 1.0})
 check("best_link", best_link, 'single')""",
         "hints": ["연결 방법은 `linkage=` 인자로, 학습에는 초승달 좌표를 씁니다.", "빈칸은 `linkage=link`와 `Xm`입니다."],
-        "explain": "single만 두 초승달을 정확히 가릅니다(ARI 1.0). 초승달 안의 점들은 이웃끼리 촘촘히 이어져 있어 '가장 가까운 점' 기준이 사슬처럼 따라가기 때문입니다. ward와 average는 둥근 무리를 찾으려 해 초승달을 가로로 자릅니다. 다만 single은 잡음 점 하나에도 사슬이 끊기거나 엉뚱하게 이어집니다. 다음 수업의 DBSCAN이 그 약점을 다룹니다. `linkage=`를 빼면 세 번 모두 ward로 돌아 같은 점수가 나옵니다.",
+        "explain": "single만 두 초승달을 정확히 가릅니다(ARI 1.0). 초승달 안의 점들은 이웃끼리 촘촘히 이어져 있어 '가장 가까운 점' 기준이 사슬처럼 따라가기 때문입니다. ward와 average는 둥근 무리를 찾으려 해, 두 초승달을 따라 가르지 않고 비스듬한 선 하나로 왼쪽 위와 오른쪽 아래로 나눕니다. 다만 single은 잡음 점 하나에도 사슬이 끊기거나 엉뚱하게 이어집니다. 다음 수업의 DBSCAN이 그 약점을 다룹니다. `linkage=`를 빼면 세 번 모두 ward로 돌아 같은 점수가 나옵니다.",
         "wrong": ['from sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_moons\n\nXm, ym = make_moons(n_samples=300, noise=0.07, random_state=0)\nari_by = {}\nfor link in ["ward", "average", "single"]:\n    lab = AgglomerativeClustering(n_clusters=2).fit_predict(Xm)\n    ari_by[link] = round(float(adjusted_rand_score(ym, lab)), 3)\nbest_link = max(ari_by, key=ari_by.get)\n'],
     },
 ]

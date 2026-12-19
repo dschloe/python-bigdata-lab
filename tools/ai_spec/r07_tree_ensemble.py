@@ -35,11 +35,11 @@ PROBLEMS = [
 분류 트리는 잎에서 다수결을 했습니다. **회귀 트리**는 잎에 모인 학습용 매물들의 **평균 월세**를 말합니다. 질문은 불순도 대신 '잎 안의 제곱 오차 합'을 가장 많이 줄이는 것으로 고릅니다.
 
 ```
-          면적 ≤ 33?
-         /          \\
-   유형_원룸?      연식 ≤ 12?
-    /    \\          /     \\
-  평균 48 평균 60  평균 88  평균 76   ← 예측값은 이 네 개뿐
+              면적 ≤ 31.25?
+            /              \\
+     연식 ≤ 9.5?         연식 ≤ 5.5?
+      /      \\           /       \\
+  평균 63.31 평균 51.77 평균 93.41 평균 75.99   ← 예측값은 이 네 개뿐
 ```
 그래서 깊이 2짜리 트리는 **서로 다른 예측값을 최대 4개만** 냅니다. 계단 모양 예측입니다.
 
@@ -148,7 +148,7 @@ pd.Series(r.importances_mean, index=X.columns).sort_values(ascending=False)
 check("순열 중요도 상위 3", top3, ['면적', '연식', '유형_원룸'])
 check("면적 중요도(R² 감소량)", round(float(imp["면적"]), 2), 0.74)""",
         "hints": ["함수 이름은 '순열 중요도'를 영어로 붙여 쓴 것이고, 큰 순서는 내림차순입니다.", "빈칸은 `permutation_importance`와 `ascending=False`입니다."],
-        "explain": "면적을 섞으면 R²가 크게 떨어져 단연 1등입니다. 그다음은 연식과 구·유형 칸들입니다. 오름차순으로 정렬하면 가장 덜 중요한 칸(대개 역거리나 층)이 나옵니다.",
+        "explain": "면적을 섞으면 R²가 크게 떨어져 단연 1등입니다. 그다음은 연식과 구·유형 칸들입니다. 오름차순으로 정렬하면 가장 덜 중요한 칸 셋, `유형_투룸`(−0.001)·`구_서구`(0.002)·`층`(0.003)이 나옵니다. 중요도가 0 근처나 음수라는 건 섞어도 성적이 거의 그대로, 모델이 그 칸에 거의 기대지 않는다는 뜻입니다.",
         "wrong": ['from sklearn.inspection import permutation_importance\n\nr = permutation_importance(rf, X_test, y_test, n_repeats=5, random_state=0)\nimp = pd.Series(r.importances_mean, index=X.columns)\ntop3 = imp.sort_values().head(3).index.tolist()\n'],
     },
 ]

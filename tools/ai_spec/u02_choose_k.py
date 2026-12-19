@@ -43,7 +43,7 @@ KMeans(n_clusters=k, n_init=10, random_state=0).fit(Z).inertia_
         "check": """\
 check("k=1~8 inertia", inertias, [1200.0, 742.3, 361.0, 147.5, 131.2, 117.5, 105.6, 100.1])""",
         "hints": ["무리 수에는 반복 변수를, 흩어짐 값은 학습한 모델의 `inertia_` 속성입니다.", "빈칸은 `k`와 `inertia_`입니다."],
-        "explain": "k=1일 때 1200은 '표준화한 네 칸 × 300명'의 분산 합(4 × 300)과 같습니다. k=2→3→4에서 742 → 361 → 148로 크게 줄다가, 4 다음부터는 131, 118, 106으로 조금씩만 줄어듭니다. 표준화하지 않은 `X`로 재면 평균금액 단위 때문에 수만 단위의 다른 숫자가 나옵니다.",
+        "explain": "k=1일 때 1200은 '표준화한 네 칸 × 300명'의 분산 합(4 × 300)과 같습니다. k=2→3→4에서 742 → 361 → 148로 크게 줄다가, 4 다음부터는 131, 118, 106으로 조금씩만 줄어듭니다. 표준화하지 않은 `X`로 재면 평균금액처럼 단위가 큰 칸 때문에 k=1의 160,839부터 k=8의 4,800까지, 수천~십수만 단위의 전혀 다른 숫자가 나옵니다.",
         "wrong": [HEAD + 'ks = list(range(1, 9))\ninertias = []\nfor k in ks:\n    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)\n    inertias.append(round(float(km.inertia_), 1))\n'],
     },
     {
@@ -57,9 +57,10 @@ inertia
  │●
  │ ╲
  │  ●
- │   ╲●
- │      ●──●──●──●   ← 여기부터 완만
- └──────────────→ k
+ │   ╲
+ │    ●
+ │     ╲●──●──●──●──●   ← 여기부터 완만
+ └────────────────────→ k      (점 8개 = k 1~8)
 ```""",
         "title": "엘보 그림",
         "level": "하",
@@ -71,7 +72,7 @@ check("x 값", [int(v) for v in ax2.lines[0].get_xdata()], [1, 2, 3, 4, 5, 6, 7,
 check("표시 모양", ax2.lines[0].get_marker(), 'o')
 check("축 이름", [ax2.get_xlabel(), ax2.get_ylabel()], ['k', 'inertia'])""",
         "hints": ["점과 선을 함께 그리는 함수는 `plot`이고, 축 이름은 문자열로 줍니다.", "빈칸은 `plot`과 `\"k\"`입니다."],
-        "explain": "k=4에서 꺾이는 팔꿈치가 또렷합니다. 다만 실제 데이터의 엘보는 이처럼 뚜렷하지 않은 경우가 많아, 다음 문제의 실루엣처럼 다른 잣대를 함께 봅니다. `scatter`로 그리면 점만 찍혀 꺾임을 읽기 어렵습니다.",
+        "explain": "k=4에서 꺾이는 팔꿈치가 또렷합니다. 다만 실제 데이터의 엘보는 이처럼 뚜렷하지 않은 경우가 많아, 다음 문제의 실루엣처럼 다른 잣대를 함께 봅니다. `marker=\"o\"`를 빼면 선만 남아, k마다 값이 어디 찍혔는지 읽기 어렵습니다.",
         "wrong": ['import matplotlib.pyplot as plt\n\nfig2, ax2 = plt.subplots()\nax2.plot(ks, inertias)\nax2.set_xlabel("k")\nax2.set_ylabel("inertia")\n'],
     },
     {
@@ -85,7 +86,7 @@ check("축 이름", [ax2.get_xlabel(), ax2.get_ylabel()], ['k', 'inertia'])""",
 
 > 실루엣 = (b − a) ÷ (a와 b 중 큰 값)
 
-1에 가까우면 제자리에 잘 붙은 점, 0 근처면 두 무리 경계, 음수면 엉뚱한 무리에 들어간 점입니다. 전체 평균을 `silhouette_score`가 계산합니다. inertia와 달리 k가 크다고 좋아지지 않아서, **가장 높은 k**를 고르면 됩니다(k ≥ 2에서만 정의).
+1에 가까우면 제자리에 잘 붙은 점, 0 근처면 두 무리 경계, 음수면 엉뚱한 무리에 들어간 점입니다. 전체 평균을 `silhouette_score`가 계산합니다. inertia와 달리 k가 크다고 좋아지지 않아서, **점수가 가장 높은 k**를 고르면 됩니다(k ≥ 2에서만 정의).
 
 ```python
 from sklearn.metrics import silhouette_score

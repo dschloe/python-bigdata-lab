@@ -47,7 +47,7 @@ dict(zip(X.columns, lr.coef_))
 check("숫자 네 칸 R²", r2_num, 0.748)
 check("연식 계수", coef_age, -0.55)""",
         "hints": ["학습은 학습용으로, R²는 평가용 예측으로 잽니다.", "빈칸은 `fit`과 `Xn_test`입니다."],
-        "explain": "면적 하나일 때 0.62였던 R²가 0.75로 올랐습니다. 연식 계수 −0.55는 '면적·역거리·층이 같다면 한 해 오래될수록 월세가 약 0.55만 원 싸다'는 뜻입니다. 학습용으로 R²를 재면 실제보다 좋게 나옵니다.",
+        "explain": "면적 하나일 때 0.62였던 R²가 0.75로 올랐습니다. 연식 계수 −0.55는 '면적·역거리·층이 같다면 한 해 오래될수록 월세가 약 0.55만 원 싸다'는 뜻입니다. 학습용으로 잰 R²는 모델이 이미 본 매물의 성적이라 처음 보는 매물의 성적이 아니고, 그래서 비교 기준이 될 수 없습니다(이 데이터에서는 오히려 0.732로 조금 낮게 나옵니다).",
         "wrong": [HEAD + f'X_num = rent[{NUM}]\nXn_train, Xn_test, y_train, y_test = train_test_split(X_num, y, test_size=0.25, random_state=42)\nlr_num = LinearRegression().fit(Xn_train, y_train)\nr2_num = round(r2_score(y_train, lr_num.predict(Xn_train)), 3)\ncoef_age = round(float(dict(zip(X_num.columns, lr_num.coef_))["연식"]), 2)\n'],
     },
     {
@@ -126,7 +126,7 @@ check("서구 − 동구", west_vs_east, 5.5)""",
         "concept": """\
 ---
 ## 🔹 처음 보는 범주가 오면: `OneHotEncoder`
-`get_dummies`는 학습용과 평가용을 따로 바꾸면 칸이 어긋날 수 있고, 새로 생긴 `중구` 매물이 오면 칸 자체가 없습니다. scikit-learn의 `OneHotEncoder`는 **학습용에서 본 범주를 기억**하고, `handle_unknown="ignore"`면 처음 보는 범주는 모든 칸을 0으로 둡니다(기준과 같은 취급).
+`get_dummies`는 학습용과 평가용을 따로 바꾸면 칸이 어긋날 수 있고, 새로 생긴 `중구` 매물이 오면 칸 자체가 없습니다. scikit-learn의 `OneHotEncoder`는 **학습용에서 본 범주를 기억**하고, `handle_unknown="ignore"`면 처음 보는 범주는 그 칸들을 모두 0으로 둡니다. `drop_first`처럼 칸을 빼지 않고 네 구에 모두 칸을 만들었으므로 기준 범주가 따로 없습니다. 그래서 '모두 0'은 어느 구와도 같지 않은, **구 효과가 꺼진** 상태입니다.
 
 `ColumnTransformer`로 '숫자 칸은 그대로, 글자 칸은 원-핫'을 정해 파이프라인에 넣습니다.
 
@@ -149,7 +149,7 @@ model = make_pipeline(prep, LinearRegression())
 check("파이프라인 R²", r2_pipe, 0.887)
 check("새 매물 예측", new_pred, [59.2, 56.4])""",
         "hints": ["인코더 이름은 '원-핫 인코더'를 붙여 쓴 것이고, 처음 보는 범주를 다루는 인자는 `handle_unknown`입니다.", "빈칸은 `OneHotEncoder`와 `handle_unknown=\"ignore\"`입니다."],
-        "explain": "파이프라인 R²는 `get_dummies` 모델과 같은 0.887입니다(같은 정보, 같은 모델). `handle_unknown`을 빼면 기본값이 'error'라서 `중구` 매물에서 '모르는 범주'라는 오류가 납니다. `ignore`로 두면 중구는 구 칸이 모두 0이 되어 **모든 구의 칸이 꺼진 상태**로 예측됩니다.",
+        "explain": "파이프라인 R²는 `get_dummies` 모델과 같은 0.887입니다(같은 정보, 같은 모델). `handle_unknown`을 빼면 기본값이 'error'라서 `중구` 매물에서 '모르는 범주'라는 오류가 납니다. `ignore`로 두면 중구는 구 칸이 모두 0이 되어 **구 효과가 꺼진 상태**로 예측됩니다. 같은 조건에서 서구 59.2, 남구 64.4, 동구 53.7인데 중구는 56.4로, 어느 구와도 같지 않은 중간쯤 값이 나옵니다.",
         "wrong": [f'from sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nprep = ColumnTransformer([\n    ("num", "passthrough", {NUM}),\n    ("cat", OneHotEncoder(), ["구", "유형"]),\n])\nmodel = make_pipeline(prep, LinearRegression())\nXr_train, Xr_test, y_train, y_test = train_test_split(rent.drop(columns=["월세"]), y, test_size=0.25, random_state=42)\nmodel.fit(Xr_train, y_train)\nr2_pipe = round(r2_score(y_test, model.predict(Xr_test)), 3)\nnew = pd.DataFrame({{"면적": [25, 25], "역거리": [300, 300], "층": [5, 5], "연식": [10, 10], "구": ["서구", "중구"], "유형": ["원룸", "원룸"]}})\nnew_pred = [round(float(v), 1) for v in model.predict(new)]\n'],
     },
 ]

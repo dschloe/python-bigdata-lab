@@ -127,7 +127,7 @@ check("n_cont", n_cont, 7)
 check("n_closed", n_closed, 7)
 check("좌표 모양(열 수)", contours[0].shape[1], 2)""",
         "hints": ["함수 이름은 `find_contours`, 높이(level)에는 오츠 문턱값을 줍니다.", "빈칸은 `find_contours`와 `t`입니다."],
-        "explain": "윤곽선은 7개로 모두 닫혀 있습니다. 동전 5개와 티끌 2개입니다. 흐림 덕분에 잡음 한 칸짜리 점은 문턱값 아래로 내려가 선이 생기지 않았습니다. 좌표는 (행, 열) 두 칸입니다. level을 0.5처럼 임의로 정하면 밝기가 0.7인 동전의 경계가 문턱값을 쓸 때와 달라집니다.",
+        "explain": "윤곽선은 7개로 모두 닫혀 있습니다. 동전 5개와 티끌 2개입니다. 흐림 덕분에 잡음 한 칸짜리 점은 문턱값 아래로 내려가 선이 생기지 않았습니다. 좌표는 (행, 열) 두 칸입니다. 흐리지 않은 `img`에 바로 `find_contours`를 쓰면 윤곽선이 8개가 됩니다. 오른쪽 가장자리 근처(30행, 77열)의 바탕 한 칸이 잡음 때문에 문턱값을 아주 조금 넘어, 그 칸만 감싸는 아주 작은 닫힌 선이 하나 더 생기기 때문입니다. 동전 경계선도 잡음을 따라 들쭉날쭉해져 조금씩 길어집니다.",
         "wrong": ['from skimage.filters import gaussian\nfrom skimage.measure import find_contours\n\ncontours = find_contours(img, level=t)\nn_cont = len(contours)\nn_closed = sum(bool(np.allclose(c[0], c[-1])) for c in contours)\n'],
     },
     {

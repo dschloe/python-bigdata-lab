@@ -148,7 +148,7 @@ check("중심 점 개수", len(ax5.collections[1].get_offsets()), 4)
 check("중심의 가장 큰 y(반올림)", round(float(ax5.collections[1].get_offsets()[:, 1].max()), 1), 75.1)
 check("회원 점의 색 종류", len(np.unique(ax5.collections[0].get_array())), 4)""",
         "hints": ["색 칸에는 무리 번호 칸을, 중심은 원래 단위의 중심표에서 꺼냅니다.", "빈칸은 `shop[\"군집\"]`과 `centers`입니다."],
-        "explain": "오른쪽(밤 주문 비율 큼)에 올빼미 무리, 위쪽(평균금액 큼)에 큰손 무리가 따로 떨어져 있고, 중심 ×가 각 무리 한가운데에 놓입니다. `km.cluster_centers_`를 찍으면 표준화된 좌표라 ×가 왼쪽 아래 구석(0 근처)에 몰립니다.",
+        "explain": "오른쪽(밤 주문 비율 큼)에 올빼미 무리, 위쪽(평균금액 큼)에 큰손 무리가 따로 떨어져 있고, 중심 ×가 각 무리 한가운데에 놓입니다. `km.cluster_centers_`를 그대로 찍으면 표준화된 좌표(−1~2 정도)라 ×가 그림 맨 아래(평균금액 0 근처)에 깔리고, 일부는 야간비율이 음수이거나 1을 넘는, 회원이 있을 수 없는 자리에 찍힙니다.",
         "wrong": ['import matplotlib.pyplot as plt\n\nfig5, ax5 = plt.subplots()\nax5.scatter(shop["야간비율"], shop["평균금액"], c=shop["군집"], s=12)\nax5.scatter(km.cluster_centers_[:, 2], km.cluster_centers_[:, 1], marker="x", s=150, color="black")\nax5.set_xlabel("night")\nax5.set_ylabel("spend")\n'],
     },
 ]

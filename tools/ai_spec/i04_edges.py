@@ -82,7 +82,7 @@ check("m_left, m_top, m_corner", (m_left, m_top, m_corner), (4.0, 4.0, 4.243))""
 from skimage.filters import sobel
 edges = sobel(img) > 0.1
 ```
-네모의 둘레는 20 × 4 = 80칸이지만, 소벨은 경계 **양쪽** 칸이 모두 반응해서 띠가 두 칸 두께로 나옵니다.""",
+네모의 둘레를 한 칸 두께로 세면 20 × 4 − 4 = 76칸입니다(네 모서리 칸은 두 변에 겹치니 한 번만 셉니다). 그런데 소벨은 경계 **양쪽** 칸이 모두 반응해서 띠가 두 칸 두께로 나옵니다.""",
         "title": "문턱값으로 가장자리 마스크",
         "level": "중",
         "prompt": "- `sobel`로 `clean`과 `noisy`의 세기 그림 `s_clean`, `s_noisy`를 만드시오. (빈칸 1개)\n- 세기가 0.1보다 큰 칸 수를 각각 `n_clean`, `n_noisy`에 저장하시오. (빈칸 1개)",
@@ -91,7 +91,7 @@ edges = sobel(img) > 0.1
 check("n_clean", n_clean, 160)
 check("n_noisy", n_noisy, 1215)""",
         "hints": ["함수 이름은 `sobel`, 문턱값보다 '큰' 칸입니다.", "빈칸은 `sobel`과 `>`입니다."],
-        "explain": "깨끗한 그림에서는 네모 둘레의 두 칸 두께 띠 160칸이 잡힙니다. 잡음 그림에서는 1,215칸으로 일곱 배 넘게 늘어납니다. 소벨은 이웃과의 차이를 재니, 칸마다 들쭉날쭉한 잡음도 모두 '작은 가장자리'로 잡아 버립니다. 문턱값을 '보다 작은'(`<`)으로 쓰면 가장자리가 아닌 칸을 세게 됩니다.",
+        "explain": "깨끗한 그림에서는 네모 둘레의 두 칸 두께 띠 160칸이 잡힙니다. 네모 안쪽 테두리 76칸과 그 바로 바깥 테두리 84칸(22 × 4 − 4)을 합친 수입니다. 잡음 그림에서는 1,215칸으로 일곱 배 넘게 늘어납니다. 소벨은 이웃과의 차이를 재니, 칸마다 들쭉날쭉한 잡음도 모두 '작은 가장자리'로 잡아 버립니다. 문턱값을 '보다 작은'(`<`)으로 쓰면 가장자리가 아닌 칸을 세게 됩니다.",
         "wrong": ['from skimage.filters import sobel\n\ns_clean = sobel(clean)\ns_noisy = sobel(noisy)\nn_clean = int((s_clean < 0.1).sum())\nn_noisy = int((s_noisy > 0.1).sum())\n'],
     },
     {
@@ -116,9 +116,9 @@ edges = canny(img, sigma=2)     # 참/거짓 배열
         **mk('from skimage.feature import canny\n\nn_canny = {}\nfor s in [1, 2, 3]:\n    e = «canny»(noisy, sigma=«s»)\n    n_canny[s] = int(e.sum())\n'),
         "check": """\
 check("n_canny", n_canny, {1: 463, 2: 104, 3: 77})
-check("sigma 3이 둘레 80칸에 가까운가", abs(n_canny[3] - 80) < 10, True)""",
+check("sigma 3이 둘레 76칸에 가까운가", abs(n_canny[3] - 76) < 10, True)""",
         "hints": ["함수 이름은 `canny`, 흐림 폭에 반복 변수를 줍니다.", "빈칸은 `canny`와 `s`입니다."],
-        "explain": "sigma 1에서는 잡음까지 이어 붙여 463칸, 2에서 104칸, 3에서 77칸입니다. 네모의 실제 둘레(약 80칸)에 가장 가깝고, 소벨과 달리 한 칸 두께입니다. 77칸이 80보다 조금 적은 것은 흐림 때문에 네 모서리가 둥글게 깎였기 때문입니다. sigma를 하나로 고정하면 세 값이 같습니다.",
+        "explain": "sigma 1에서는 잡음까지 이어 붙여 463칸, 2에서 104칸, 3에서 77칸입니다. sigma 3의 77칸은 한 칸 두께 네모 테두리 76칸과 거의 같고, 소벨과 달리 한 칸 두께입니다. 다만 칸 수가 같다고 모양까지 똑같은 것은 아닙니다. 흐림 때문에 네 모서리는 직각이 아니라 둥글게 깎여 있습니다. sigma를 하나로 고정하면 세 값이 같습니다.",
         "wrong": ['from skimage.feature import canny\n\nn_canny = {}\nfor s in [1, 2, 3]:\n    e = canny(noisy, sigma=1)\n    n_canny[s] = int(e.sum())\n'],
     },
     {

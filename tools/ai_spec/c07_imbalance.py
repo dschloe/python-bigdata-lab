@@ -97,7 +97,7 @@ check("놓치지 않는 모델", better, 'bal')""",
         "concept": """\
 ---
 ## 🔹 임계값으로 조절하기
-가중치를 주지 않아도, **확률의 기준선을 낮추면** 1이라고 말하는 일이 늘어 재현율이 오릅니다. 이상거래 확률이 0.5는 안 돼도 0.1만 넘으면 '확인 문자'를 보내는 식입니다.
+가중치를 주지 않아도, **확률의 임계값(기준)을 낮추면** 1이라고 말하는 일이 늘어 재현율이 오릅니다. 이상거래 확률이 0.5는 안 돼도 0.1만 넘으면 '확인 문자'를 보내는 식입니다.
 
 ```python
 proba = plain.predict_proba(X_test)[:, 1]
@@ -139,7 +139,7 @@ balanced_accuracy_score(y_test, pred)
         "check": """\
 check("균형 정확도", bacc, {'zeros': 0.5, 'plain': 0.56, 'bal': 0.719})""",
         "hints": ["함수 이름은 '균형 잡힌 정확도 점수'입니다.", "빈칸은 `balanced_accuracy_score`입니다."],
-        "explain": "'모두 0'은 균형 정확도 0.5로 내려앉고, 가중치를 준 `bal`이 가장 높습니다. 같은 세 모델을 보통 정확도로 재면 순서가 거꾸로 나옵니다. 불균형 문제에서는 어떤 지표로 재느냐가 결론을 바꿉니다.",
+        "explain": "'모두 0'은 균형 정확도 0.5로 내려앉고, 가중치를 준 `bal`이 가장 높습니다. 같은 세 모델을 보통 정확도로 재면 `bal`이 꼴찌(0.78)이고, '모두 0'(0.947)이 `plain`(0.948)과 거의 같습니다. 불균형 문제에서는 어떤 지표로 재느냐가 결론을 바꿉니다.",
         "wrong": ['from sklearn.metrics import accuracy_score\n\nzeros = np.zeros(len(y_test), dtype=int)\nbacc = {\n    "zeros": round(accuracy_score(y_test, zeros), 3),\n    "plain": round(accuracy_score(y_test, plain.predict(X_test)), 3),\n    "bal": round(accuracy_score(y_test, bal.predict(X_test)), 3),\n}\n'],
     },
 ]

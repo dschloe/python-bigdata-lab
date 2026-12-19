@@ -42,7 +42,7 @@ PROBLEMS = [
 check("제1주성분 비율(표준화 없음)", r1_raw, 0.998)
 check("분산이 가장 큰 칸", big_col, 'proline')""",
         "hints": ["학습은 `fit`, 비율 속성 이름은 `explained_variance_ratio_`입니다.", "빈칸은 `fit`과 `explained_variance_ratio_`입니다."],
-        "explain": "제1주성분 하나가 퍼짐의 99.8%를 설명합니다. 대단해 보이지만, 사실은 프롤린 한 칸의 분산(약 10만)이 다른 칸들(대부분 1 안팎)을 압도해서 생긴 일입니다. 이 PCA는 '프롤린 축'을 찾았을 뿐입니다. `explained_variance_`(비율이 아닌 분산 자체)를 쓰면 9만 남짓한 큰 숫자가 나옵니다.",
+        "explain": "제1주성분 하나가 퍼짐의 99.8%를 설명합니다. 대단해 보이지만, 사실은 프롤린 한 칸의 분산(약 10만)이 다른 칸들을 압도해서 생긴 일입니다. 다른 칸은 마그네슘(약 200)을 빼면 모두 12 이하이고, 그중 절반 넘게는 1 안팎입니다. 이 PCA는 '프롤린 축'을 찾았을 뿐입니다. `explained_variance_`(비율이 아닌 분산 자체)를 쓰면 10만 가까운 큰 숫자(99,201.8)가 나옵니다.",
         "wrong": [HEAD + 'pca_raw = PCA().fit(X)\nr1_raw = round(float(pca_raw.explained_variance_[0]), 3)\nbig_col = X.var().idxmax()\n'],
     },
     {

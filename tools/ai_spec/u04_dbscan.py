@@ -33,7 +33,7 @@ K-평균은 점을 **가장 가까운 중심**에 붙입니다. 그래서 무리
   ╱     ╲   ╲     ╱  ╱         직선 하나로는 가를 수 없다
          ╲   ╰───╯
 ```
-초승달처럼 휘어진 무리는 중심 두 개로 나눌 수 없어, K-평균은 무리를 가로로 반씩 잘라 버립니다.""",
+초승달처럼 휘어진 무리는 중심 두 개로 나눌 수 없어, K-평균은 비스듬한 직선 하나로 평면을 왼쪽과 오른쪽으로 잘라 버립니다. 초승달 하나하나가 그 직선에 걸려 두 쪽으로 나뉩니다.""",
         "title": "초승달과 K-평균",
         "level": "하",
         "prompt": DESC
@@ -43,7 +43,7 @@ K-평균은 점을 **가장 가까운 중심**에 붙입니다. 그래서 무리
 check("X의 모양", X.shape, (315, 2))
 check("K-평균 ARI", ari_km, 0.234)""",
         "hints": ["초승달은 두 개이고, 실제 번호가 있는 점은 앞 300개뿐입니다.", "빈칸은 `2`와 `[:300]`입니다."],
-        "explain": "ARI가 0.23에 그칩니다. 무리 수를 정확히 2로 알려 줘도 K-평균은 초승달을 따라가지 못하고, 평면을 직선으로 반 갈라 버립니다. 무리 수를 3으로 늘려도 나아지지 않습니다. 모양이 둥글지 않다는 것이 문제입니다.",
+        "explain": "ARI가 0.23에 그칩니다. 무리 수를 정확히 2로 알려 줘도 K-평균은 초승달을 따라가지 못하고, 평면을 비스듬한 직선으로 좌우로 갈라 버립니다. 무리 수를 3으로 늘려도 ARI는 0.28 정도로 여전히 낮습니다. 모양이 둥글지 않다는 것이 문제입니다.",
         "wrong": [HEAD + 'from sklearn.cluster import KMeans\n\nlabels_km = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)\nari_km = round(float(adjusted_rand_score(ym, labels_km[:300])), 3)\n'],
     },
     {
@@ -76,7 +76,7 @@ check("잡음 점 수", n_noise, 10)
 check("DBSCAN ARI", ari_db, 1.0)
 check("잡음은 모두 흩뿌린 점인가", bool((labels_db[:300] != -1).all()), True)""",
         "hints": ["모델 이름은 `DBSCAN`, 무리 번호 집합에서 잡음 번호 −1을 빼려면 `{-1}`을 뺍니다.", "빈칸은 `DBSCAN`과 `{-1}`입니다."],
-        "explain": "무리 수를 알려 주지 않았는데도 두 초승달을 정확히 찾고(ARI 1.0), 흩뿌린 점 15개 중 10개를 잡음으로 골라냈습니다. 나머지 5개는 초승달에 바짝 붙어 있어 무리의 가장자리로 들어갔습니다. 초승달 점은 하나도 잡음으로 잘못 버리지 않았습니다. −1을 빼지 않고 세면 잡음까지 한 무리로 쳐 3이 나옵니다.",
+        "explain": "무리 수를 알려 주지 않았는데도 두 초승달을 정확히 찾고(ARI 1.0), 흩뿌린 점 15개 중 10개를 잡음으로 골라냈습니다. 나머지 5개는 초승달 위나 바로 옆에 떨어져 무리에 들어갔습니다(4개는 핵심점, 1개는 경계점). 초승달 점은 하나도 잡음으로 잘못 버리지 않았습니다. −1을 빼지 않고 세면 잡음까지 한 무리로 쳐 3이 나옵니다.",
         "wrong": ['from sklearn.cluster import DBSCAN\n\nlabels_db = DBSCAN(eps=0.2, min_samples=5).fit_predict(X)\nn_clusters = len(set(labels_db))\nn_noise = int((labels_db == -1).sum())\nari_db = round(float(adjusted_rand_score(ym, labels_db[:300])), 3)\n'],
     },
     {
@@ -153,7 +153,7 @@ check("single 무리별 인원", sizes_single, [1, 314])
 check("single ARI", ari_single, 0.0)
 check("핵심점 수", n_core, 303)""",
         "hints": ["연결 방법은 `\"single\"`, 핵심점 번호는 `core_sample_indices_` 속성에 있습니다.", "빈칸은 `\"single\"`과 `core_sample_indices_`입니다."],
-        "explain": "single 연결은 가장 멀리 떨어진 흩뿌린 점 하나만 한 무리로 떼어 내고 나머지 314점을 한 무리로 묶었습니다. 초승달을 전혀 가르지 못해 ARI는 0입니다. 같은 데이터에서 DBSCAN은 ARI 1.0이었습니다. 핵심점은 315점 가운데 303개이고, 나머지 12개 가운데 10개가 잡음, 2개가 경계점입니다. ward로 바꾸면 인원과 ARI가 달라집니다.",
+        "explain": "single 연결은 가장 멀리 떨어진 흩뿌린 점 하나만 한 무리로 떼어 내고 나머지 314점을 한 무리로 묶었습니다. 초승달을 전혀 가르지 못해 ARI는 0입니다. 같은 데이터에서 DBSCAN은 ARI 1.0이었습니다. 핵심점은 315점 가운데 303개이고, 나머지 12개 가운데 10개가 잡음, 2개가 경계점입니다(경계점 하나는 2번 문제에서 본 흩뿌린 점, 다른 하나는 초승달의 점). ward로 바꾸면 인원과 ARI가 달라집니다.",
         "wrong": ['from sklearn.cluster import AgglomerativeClustering\n\nlab_s = AgglomerativeClustering(n_clusters=2, linkage="ward").fit_predict(X)\nsizes_single = sorted(np.bincount(lab_s).tolist())\nari_single = round(float(adjusted_rand_score(ym, lab_s[:300])), 3)\ndb = DBSCAN(eps=0.2, min_samples=5).fit(X)\nn_core = len(db.core_sample_indices_)\n'],
     },
 ]

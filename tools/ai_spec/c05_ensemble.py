@@ -8,7 +8,7 @@ from _aidata import ML_NOTE, mk  # noqa: E402
 SLUG = "c05_ensemble"
 TITLE = "5. 앙상블: 나무 여럿이 숲을 이루면"
 INTRO = f"""\
-**목표:** 양성 클래스를 직접 정하고, 결정 트리 하나와 랜덤 포레스트·그레이디언트 부스팅을 비교하며, 부트스트랩 표본이 무엇인지 손으로 확인합니다.
+**목표:** 찾으려는 쪽(1, positive 클래스)을 직접 정하고, 결정 트리 하나와 랜덤 포레스트·그레이디언트 부스팅을 비교하며, 부트스트랩 표본이 무엇인지 손으로 확인합니다.
 {ML_NOTE}
 
 **예상 시간:** 40분 · 처음 한 번 scikit-learn·scipy·pandas 약 22MB를 받아요"""
@@ -20,7 +20,7 @@ PROBLEMS = [
         "concept": """\
 ---
 ## 🔹 어느 쪽을 1로 둘까
-분류에서 1(양성 클래스, positive)은 **우리가 찾아내려는 쪽**으로 정하는 것이 관례입니다. 이 자료는 원래 악성이 0이라, 그대로 쓰면 '재현율'(6수업) 같은 지표가 양성 종양을 얼마나 찾았는지를 재게 됩니다. 찾고 싶은 것은 악성이니 뒤집어 둡니다.
+분류에서 1(positive 클래스)은 **우리가 찾아내려는 쪽**으로 정하는 것이 관례입니다. 이 자료에는 '양성 종양(benign)'이라는 말이 따로 나오므로 헷갈리지 않게 positive 클래스를 '양성'이라 부르지 않겠습니다. positive는 '양성 종양'이 아니라 '찾으려는 쪽'이라는 뜻입니다. 이 자료는 원래 악성이 0이라, 그대로 쓰면 '재현율'(6수업) 같은 지표가 양성 종양을 얼마나 찾았는지를 재게 됩니다. 찾고 싶은 것은 악성이니 뒤집어 둡니다.
 
 ```python
 from sklearn.datasets import load_breast_cancer
@@ -95,7 +95,7 @@ check("트리 하나", acc_tree, 0.937)
 check("랜덤 포레스트", acc_rf, 0.972)
 check("나무 수", len(rf.estimators_), 100)""",
         "hints": ["숲(forest)을 이루는 분류기 이름이고, 나무 수 인자는 '추정기 수'입니다.", "빈칸은 `RandomForestClassifier`와 `n_estimators=100`입니다."],
-        "explain": "나무 한 그루보다 숲의 정확도가 높습니다. `rf.estimators_`에 실제로 나무 100그루가 들어 있습니다. 숲을 학습용으로 채점하면 거의 1.0이 나오는데, 이건 외운 정도일 뿐이라 비교는 늘 평가용으로 합니다.",
+        "explain": "나무 한 그루보다 숲의 정확도가 높습니다. `rf.estimators_`에 실제로 나무 100그루가 들어 있습니다. 숲을 학습용으로 채점하면 1.0이 나오는데, 이건 외운 정도일 뿐이라 비교는 늘 평가용으로 합니다.",
         "wrong": ['from sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier\n\ntree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)\nacc_tree = round(tree.score(X_test, y_test), 3)\nrf = RandomForestClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)\nacc_rf = round(rf.score(X_train, y_train), 3)\n'],
     },
     {
@@ -122,7 +122,7 @@ gb.fit(X_train, y_train)
 check("부스팅 정확도", acc_gb, 0.965)
 check("가장 좋은 모델", best, 'rf')""",
         "hints": ["'그레이디언트 부스팅 분류기'를 영어로 붙여 쓴 이름이고, 사전에서 값이 가장 큰 키는 `max(사전, key=사전.get)`로 찾습니다.", "빈칸은 `GradientBoostingClassifier`와 `max`입니다."],
-        "explain": "부스팅도 나무 한 그루보다 확실히 낫습니다. 숲과 부스팅 중 무엇이 나은지는 데이터마다 다르고, 평가용 143개에서의 한두 개 차이는 우연일 수 있습니다. 그런 판단은 교차검증(회귀 예측 트랙 6수업)으로 더 단단하게 합니다.",
+        "explain": "부스팅도 나무 한 그루보다 확실히 낫습니다. 숲과 부스팅 중 무엇이 나은지는 데이터마다 다르고, 평가용 143개에서의 한두 개 차이는 우연일 수 있습니다. 그런 판단은 3수업에서 본 교차검증(회귀 예측 트랙 6수업에서 더 자세히 다룹니다)으로 더 단단하게 합니다.",
         "wrong": ['from sklearn.ensemble import GradientBoostingClassifier\n\ngb = GradientBoostingClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)\nacc_gb = round(gb.score(X_test, y_test), 3)\naccs = {"tree": acc_tree, "rf": acc_rf, "gb": acc_gb}\nbest = min(accs, key=accs.get)\n'],
     },
     {
@@ -143,7 +143,7 @@ imp.sort_values(ascending=False).head(3)   # 큰 순서로 3개
         "check": """\
 check("중요도 상위 3", top3, ['worst perimeter', 'worst concave points', 'worst radius'])""",
         "hints": ["내림차순 정렬 인자와 앞에서 몇 개를 자르는 메서드입니다.", "빈칸은 `ascending=False`와 `head`입니다."],
-        "explain": "상위 칸은 주로 'worst'(가장 나쁜 세포 핵 값)나 'concave points'(오목한 점) 계열입니다. 크기와 모양이 불규칙할수록 악성일 가능성이 높다는 뜻으로 읽을 수 있습니다. `ascending=False`를 빼면 가장 덜 중요한 칸 3개가 나옵니다.",
+        "explain": "상위 칸은 'worst'(세포 핵마다 잰 값 중 가장 큰 값 세 개의 평균) 계열이고, 둘레(perimeter)·반지름(radius)·오목한 점(concave points)입니다. 다만 중요도는 '얼마나 많이 쓰였나'일 뿐 방향을 말하지 않습니다(4수업). 값이 클수록 악성인지 작을수록 악성인지는 무리별 평균을 봐야 알 수 있습니다. 이 자료에서는 세 칸 모두 악성 쪽이 큽니다(예: worst perimeter 평균이 악성 141, 양성 종양 87). `ascending=False`를 빼면 가장 덜 중요한 칸 3개가 나옵니다.",
         "wrong": ['imp = pd.Series(rf.feature_importances_, index=X.columns)\ntop3 = imp.sort_values().head(3).index.tolist()\n'],
     },
 ]

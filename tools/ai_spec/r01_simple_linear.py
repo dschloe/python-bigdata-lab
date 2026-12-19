@@ -98,7 +98,7 @@ lr.coef_[0] * 30 + lr.intercept_     # 30㎡의 예측을 손으로
 check("예측 월세", preds, [50.8, 65.1, 79.5])
 check("30㎡ 손계산", by_hand, 65.1)""",
         "hints": ["예측 메서드는 `predict`이고, 직선은 기울기 × x **+ 절편**입니다.", "빈칸은 `predict`와 `+ lr.intercept_`입니다."],
-        "explain": "20㎡씩 늘 때마다 예측이 기울기 × 10 ≈ 14.3만 원씩 올라갑니다. 손계산이 `predict`의 가운데 값과 똑같습니다. 절편을 빼먹으면 원점을 지나는 엉뚱한 직선이 됩니다.",
+        "explain": "면적이 10㎡ 늘 때마다(20 → 30 → 40㎡) 예측이 50.8 → 65.1 → 79.5로, 기울기 × 10 ≈ 14.3만 원씩 올라갑니다. 손계산이 `predict`의 가운데 값과 똑같습니다. 절편을 빼먹으면 원점을 지나는 엉뚱한 직선이 됩니다.",
         "wrong": ['new = pd.DataFrame({"면적": [20, 30, 40]})\npreds = [round(float(v), 1) for v in lr.predict(new)]\nby_hand = round(float(lr.coef_[0] * 30), 1)\n'],
     },
     {

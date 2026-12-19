@@ -77,7 +77,7 @@ pipe = make_pipeline(clone(prep), Ridge(alpha=1.0))
 check("교차검증 RMSE", cv, {'ridge': 6.47, 'rf': 6.37, 'gb': 5.7})
 check("고른 모델", best_name, 'gb')""",
         "hints": ["교차검증은 학습용으로, RMSE는 작을수록 좋으니 가장 작은 키를 고릅니다.", "빈칸은 `X_train, y_train`과 `min`입니다."],
-        "explain": "부스팅의 교차검증 오차가 가장 작습니다. 이 데이터는 역 가까이에서 월세가 급하게 오르고 연식 효과도 휘어 있어서, 곡선을 잡는 부스팅이 직선 모델(릿지)보다 낫습니다. 숲은 학습용을 너무 잘 외워 교차검증에서는 부스팅에 밀립니다. 학습용 RMSE로 고르면 숲이 압도적으로 작아 보여 숲이 뽑힙니다.",
+        "explain": "부스팅의 교차검증 오차가 가장 작습니다. 이 데이터는 역 가까이에서 월세가 급하게 오르고 연식 효과도 휘어 있어서, 곡선을 잡는 부스팅이 직선 모델(릿지)보다 낫습니다. 숲은 교차검증에서 6.37로 릿지(6.47)와 비슷한 수준입니다. 그런데 학습용 RMSE로 고르면 숲이 가장 작아 보여(숲 2.41, 부스팅 2.96, 릿지 6.34) 숲이 뽑힙니다. 숲은 학습용을 특히 잘 외우기 때문입니다. 한 가지 더: 여기서 고른 부스팅(교차검증 5.70)도 6수업의 2차 다항 특성 + 릿지(교차검증 4.78, 평가용 5.03)보다는 못합니다. 6수업의 다항+릿지가 더 나았던 것처럼, 복잡한 모델이 늘 이기지는 않습니다.",
         "wrong": ['from sklearn.base import clone\nfrom sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor\nfrom sklearn.linear_model import Ridge\nfrom sklearn.model_selection import cross_val_score\n\ncandidates = {\n    "ridge": Ridge(alpha=1.0),\n    "rf": RandomForestRegressor(n_estimators=100, random_state=0),\n    "gb": GradientBoostingRegressor(random_state=0),\n}\npipes = {k: make_pipeline(clone(prep), m) for k, m in candidates.items()}\ncv = {}\nfor k, p in pipes.items():\n    p.fit(X_train, y_train)\n    cv[k] = round(float(np.sqrt(((y_train - p.predict(X_train)) ** 2).mean())), 2)\nbest_name = min(cv, key=cv.get)\n'],
     },
     {
@@ -115,7 +115,7 @@ final.predict(new)
         "check": """\
 check("새 매물 예측", new_pred, [56.6, 75.0])""",
         "hints": ["파이프라인에 원래 모양 표를 그대로 넣어 예측합니다.", "빈칸은 `predict`입니다."],
-        "explain": "작고 새 원룸은 50만 원대, 넓지만 오래되고 북구에 있는 투룸은 70만 원대로 예측됩니다. `유형` 칸을 빠뜨린 표를 넣으면 '칸이 없다'는 오류가 납니다.",
+        "explain": "작고 비교적 새 원룸은 50만 원대, 넓지만 오래되고 북구에 있는 투룸은 70만 원대로 예측됩니다. `유형` 칸을 빠뜨린 표를 넣으면 '칸이 없다'는 오류가 납니다.",
         "wrong": ['new = pd.DataFrame({\n    "면적": [24.0, 45.0], "역거리": [350, 900], "층": [4, 12], "연식": [8, 20],\n    "구": ["서구", "북구"],\n})\nnew_pred = [round(float(v), 1) for v in final.predict(new)]\n'],
     },
     {

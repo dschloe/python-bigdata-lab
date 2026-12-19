@@ -92,8 +92,8 @@ scikit-learn은 '점수는 클수록 좋다'로 규칙을 통일했습니다. �
 
 ```python
 s = cross_val_score(model, X_train, y_train, cv=kf, scoring="neg_root_mean_squared_error")
-s          # [-6.1, -5.8, ...]  ← 음수
--s.mean()  # 6.0 정도: 우리가 아는 RMSE
+s          # [-4.61, -4.54, -4.96, ...]  ← 음수
+-s.mean()  # 4.79: 우리가 아는 RMSE
 ```
 이름 앞의 `neg_`가 '부호를 뒤집었다'는 표시입니다. 보고할 때는 다시 뒤집습니다.""",
         "title": "교차검증 RMSE",
@@ -131,7 +131,7 @@ check("후보별 RMSE", [round(float(-v), 2) for v in grid.cv_results_["mean_tes
 check("가장 좋은 alpha", best_alpha, 0.1)
 check("그때의 교차검증 RMSE", best_cv_rmse, 4.78)""",
         "hints": ["파이프라인 단계 이름 `ridge` 뒤에 밑줄 두 개, 그리고 인자 이름을 씁니다. 탐색 실행도 `fit`입니다.", "빈칸은 `\"ridge__alpha\"`와 `fit`입니다."],
-        "explain": "alpha가 10, 100으로 커지면 계수가 너무 눌려 교차검증 RMSE가 커집니다. 0.01~1 사이는 거의 차이가 없고, 그중 가장 작은 0.1이 뽑혔습니다. 이렇게 차이가 작을 때는 어느 쪽을 골라도 성적이 비슷합니다. 인자 이름을 그냥 `\"alpha\"`라고 쓰면 파이프라인에 그런 인자가 없다는 오류가 납니다.",
+        "explain": "alpha가 10, 100으로 커지면 계수가 너무 눌려 교차검증 RMSE가 커집니다. 0.01~1 사이는 거의 차이가 없고, 그중 RMSE가 가장 작은 0.1(4.781, 0.01은 4.785)이 뽑혔습니다. 이렇게 차이가 작을 때는 어느 쪽을 골라도 성적이 비슷합니다. 인자 이름을 그냥 `\"alpha\"`라고 쓰면 파이프라인에 그런 인자가 없다는 오류가 납니다.",
         "wrong": ['from sklearn.model_selection import GridSearchCV\n\ngrid = GridSearchCV(model, {"alpha": [0.01, 0.1, 1, 10, 100]},\n                    cv=kf, scoring="neg_root_mean_squared_error")\ngrid.fit(X_train, y_train)\nbest_alpha = grid.best_params_["alpha"]\nbest_cv_rmse = round(float(-grid.best_score_), 2)\n'],
     },
     {

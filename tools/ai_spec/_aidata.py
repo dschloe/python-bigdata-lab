@@ -28,7 +28,7 @@ def coupon(outdir) -> None:
 
 
 def fraud(outdir) -> None:
-    """카드 거래 3,000건 중 이상거래 약 3%."""
+    """카드 거래 3,000건 중 이상거래 160건(약 5.3%)."""
     rng = np.random.default_rng(7202)
     n = 3000
     hour = rng.integers(0, 24, n)

@@ -48,7 +48,7 @@ PROBLEMS = [
 check("TPR(0.1)", tpr_01, 0.525)
 check("FPR(0.1)", fpr_01, 0.11)""",
         "hints": ["TPR의 분모는 실제 1인 수, FPR의 분모는 **실제 0인 수**입니다.", "빈칸은 `tp + fn`과 `fp + tn`입니다."],
-        "explain": "기준 0.1에서 이상거래의 상당수를 잡으면서(TPR), 정상 거래 중 경보가 울리는 비율(FPR)은 10%대에 머뭅니다. FPR의 분모를 `fp + tp`로 쓰면 '경보 중 헛경보 비율'(1 − 정밀도)이라는 전혀 다른 숫자가 됩니다.",
+        "explain": "기준 0.1에서 이상거래의 절반쯤(TPR 0.525)을 잡으면서, 정상 거래 중 경보가 울리는 비율(FPR)은 10%대에 머뭅니다. FPR의 분모를 `fp + tp`로 쓰면 '경보 중 헛경보 비율'(1 − 정밀도)이라는 전혀 다른 숫자가 됩니다.",
         "wrong": [HEAD + 'p = (proba >= 0.1).astype(int)\nyt = y_test.to_numpy()\ntp = int(((p == 1) & (yt == 1)).sum())\nfn = int(((p == 0) & (yt == 1)).sum())\nfp = int(((p == 1) & (yt == 0)).sum())\ntn = int(((p == 0) & (yt == 0)).sum())\ntpr_01 = round(tp / (tp + fn), 3)\nfpr_01 = round(fp / (fp + tp), 3)\n'],
     },
     {
@@ -132,7 +132,7 @@ check("짝 개수", len(pos) * len(neg), 28400)
 check("짝 비교 AUC", pair_auc, 0.823)
 check("roc_auc_score와 같은가", pair_auc == auc, True)""",
         "hints": ["이상거래는 1이고, 같은 점수는 절반만 이긴 것으로 칩니다.", "빈칸은 `1`과 `0.5 * ties`입니다."],
-        "explain": "평가용 이상거래 40건 × 정상 710건 = 28,400개 짝을 모두 비교한 결과가 `roc_auc_score`와 똑같습니다. 그래서 AUC는 임계값과 상관없고, 1이 드물어도 쓸 수 있습니다. 반대로 '확률의 평균 차이' 같은 것은 AUC가 아닙니다.",
+        "explain": "평가용 이상거래 40건 × 정상 710건 = 28,400개 짝을 모두 비교한 결과가 `roc_auc_score`와 똑같습니다. 그래서 AUC는 임계값과 상관없고, 1이 드물어도 쓸 수 있습니다. 다만 1이 아주 드물면 AUC가 높아도 정밀도는 낮을 수 있으니(기준 0.1에서 재현율 0.525, 정밀도 0.212), 7수업의 정밀도·재현율도 함께 봅니다. 반대로 '확률의 평균 차이' 같은 것은 AUC가 아닙니다.",
         "wrong": ['yt = y_test.to_numpy()\npos = proba[yt == 1]\nneg = proba[yt == 0]\nwins = (pos[:, None] > neg[None, :]).mean()\nties = (pos[:, None] == neg[None, :]).mean()\npair_auc = round(float(pos.mean() - neg.mean() + 0.5), 3)\n'],
     },
     {

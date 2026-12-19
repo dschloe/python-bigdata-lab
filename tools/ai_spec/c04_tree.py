@@ -54,7 +54,7 @@ check("나눈 뒤 가중평균", split, 0.3167)""",
         "concept": """\
 ---
 ## 🔹 `DecisionTreeClassifier`와 깊이 제한
-질문을 몇 단계까지 이어 갈지 정하는 것이 `max_depth`입니다. 깊이 2면 질문 2번, 끝에 있는 칸(잎, leaf)은 최대 4개입니다.
+질문을 몇 단계까지 이어 갈지 정하는 것이 `max_depth`입니다. 깊이 2면 한 회원이 받는 질문이 최대 2번이고, 끝 마디(잎, leaf)는 최대 4개입니다.
 
 ```python
 from sklearn.tree import DecisionTreeClassifier
@@ -92,7 +92,7 @@ fig, ax = plt.subplots(figsize=(10, 5))
 plot_tree(tree, feature_names=["visits", "recency", "spend", "push"],
           class_names=["no", "yes"], filled=True, ax=ax)
 ```
-상자 하나가 `ax.texts`의 글자 하나로 들어갑니다(화살표 옆 True/False 글자도 섞여 있어요). 상자마다 `gini = …` 줄이 있으니 그 글자를 세면 상자 수가 됩니다. (한글 글꼴이 없을 수 있어 이름은 영어로 씁니다.)""",
+상자 하나가 `ax.texts`의 글상자(텍스트) 하나로 들어갑니다(화살표 옆 True/False 글자도 섞여 있어요). 상자마다 `gini = …` 줄이 있으니 그 글자를 세면 상자 수가 됩니다. (한글 글꼴이 없을 수 있어 이름은 영어로 씁니다.)""",
         "title": "트리 그림",
         "level": "중",
         "prompt": "- `tree`를 `ax2`에 그리시오. 특성 이름은 `[\"visits\", \"recency\", \"spend\", \"push\"]`, 답 이름은 `[\"no\", \"yes\"]`, 색 채우기를 켠다. (빈칸 2개)\n- `ax2.texts` 중 `gini`라는 글자가 들어 있는 글자의 개수(상자 수)를 `n_boxes`에 저장하시오.",
@@ -111,7 +111,7 @@ check("맨 위 상자의 첫 줄", ax2.texts[0].get_text().splitlines()[0], 'rec
 깊이를 늘릴수록 트리는 학습용을 점점 완벽하게 맞힙니다. 그러다 어느 순간부터는 **우연한 잡음까지 외워서** 평가용 점수가 오히려 떨어집니다. 이것이 **과적합(overfitting)**입니다.
 
 ```
-정확도 ↑  학습용 ────────────────── 1.0
+정확도 ↑  학습용 ────────────────── 1.0 가까이(0.998)
           평가용    ╱‾‾‾╲___
                  ╱         ‾‾‾
           └──────────────────→ 깊이
@@ -119,14 +119,14 @@ check("맨 위 상자의 첫 줄", ax2.texts[0].get_text().splitlines()[0], 'rec
 그래서 깊이는 **평가용(또는 교차검증) 점수가 가장 높은 곳**에서 고릅니다. 학습용 점수로 고르면 늘 '가장 깊은 트리'가 뽑힙니다.""",
         "title": "깊이에 따른 과적합",
         "level": "중",
-        "prompt": "- 깊이 `[1, 2, 3, 4, 6, 8, None]`(None은 제한 없음)마다 `random_state=0` 트리를 학습해 학습용·평가용 정확도를 `train_acc`, `test_acc` 목록에 소수 셋째 자리까지 반올림해 담으시오. (빈칸 1개)\n- **평가용** 정확도가 가장 높은 깊이를 `best_depth`에 저장하시오. (빈칸 1개)",
+        "prompt": "- 깊이 `[1, 2, 3, 4, 6, 8, None]`(None은 제한 없음)마다 `random_state=0` 트리를 학습해 학습용·평가용 정확도를 `train_acc`, `test_acc` 목록에 소수 셋째 자리까지 반올림해 담으시오. (빈칸 1개)\n- **평가용** 정확도가 가장 높은 깊이를 `best_depth`에 저장하시오(같으면 얕은 쪽). (빈칸 1개)",
         **mk('depths = [1, 2, 3, 4, 6, 8, None]\ntrain_acc, test_acc = [], []\nfor d in depths:\n    m = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_train, y_train)\n    train_acc.append(round(m.score(X_train, y_train), 3))\n    test_acc.append(round(m.score(«X_test, y_test»), 3))\nbest_depth = depths[int(np.argmax(«test_acc»))]\n'),
         "check": """\
 check("학습용 정확도", train_acc, [0.738, 0.738, 0.784, 0.8, 0.858, 0.92, 0.998])
 check("평가용 정확도", test_acc, [0.74, 0.74, 0.7, 0.693, 0.687, 0.633, 0.68])
 check("가장 좋은 깊이", best_depth, 1)""",
         "hints": ["평가용 정확도는 평가용 X와 y로 채점하고, 고를 때도 평가용 목록을 봅니다.", "빈칸은 `X_test, y_test`와 `test_acc`입니다."],
-        "explain": "학습용 정확도는 깊이가 늘수록 1.0까지 올라가지만, 평가용은 얕은 깊이에서 가장 높고 깊어질수록 떨어집니다. 학습용 점수로 고르면 제한 없는 트리(None)가 뽑히는데, 그 트리는 평가용에서 가장 나쁜 축에 듭니다.",
+        "explain": "학습용 정확도는 깊이가 늘수록 1.0 가까이(0.998)까지 올라가지만, 평가용은 얕은 깊이에서 가장 높고(깊이 1과 2가 0.74로 같아 얕은 1을 고릅니다. `np.argmax`는 같은 값이면 앞의 것을 돌려줍니다) 깊어질수록 떨어집니다. 학습용 점수로 고르면 제한 없는 트리(None)가 뽑히는데, 그 트리는 평가용에서 가장 나쁜 축에 듭니다.",
         "wrong": ['depths = [1, 2, 3, 4, 6, 8, None]\ntrain_acc, test_acc = [], []\nfor d in depths:\n    m = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_train, y_train)\n    train_acc.append(round(m.score(X_train, y_train), 3))\n    test_acc.append(round(m.score(X_test, y_test), 3))\nbest_depth = depths[int(np.argmax(train_acc))]\n'],
     },
     {

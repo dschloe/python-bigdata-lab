@@ -81,7 +81,7 @@ check("3차 RMSE", rmse3, 0.403)""",
         학습용  ╲_______    ← 계속 작아짐
         └─────────────→ 차수
 ```
-그래서 차수는 **평가용(또는 교차검증) 오차가 가장 작은 곳**에서 고릅니다.""",
+그래서 차수는 **평가용(또는 교차검증) 오차가 가장 작은 곳**에서 고릅니다. 다만 이 수업의 평가용은 12개뿐이라 평가용 RMSE가 그림처럼 매끈하지 않고 차수마다 들쭉날쭉합니다.""",
         "title": "차수별 오차",
         "level": "중",
         "prompt": "- 차수 1~7마다 파이프라인을 학습해 학습용·평가용 RMSE를 `train_rmse`, `test_rmse` 목록에 담으시오. (빈칸 1개)\n- **평가용** RMSE가 가장 작은 차수를 `best_deg`에 저장하시오. (빈칸 1개)",
@@ -91,7 +91,7 @@ check("학습용 RMSE(1·3·7차)", [train_rmse[0], train_rmse[2], train_rmse[6]
 check("평가용 RMSE(1·3·7차)", [test_rmse[0], test_rmse[2], test_rmse[6]], [0.724, 0.403, 1.178])
 check("가장 좋은 차수", best_deg, 5)""",
         "hints": ["평가용 RMSE는 평가용으로 재고, 고를 때도 평가용 목록을 봅니다.", "빈칸은 `X_test, y_test`와 `test_rmse`입니다."],
-        "explain": "학습용 RMSE는 6·7차에서 가장 작지만(0.156), 평가용 RMSE는 7차에서 1.178로 오히려 커졌습니다. 가장 좋은 차수는 5차(0.375)입니다. 학습용 목록으로 고르면 늘 높은 차수가 뽑혀 과적합 모델을 고르게 됩니다.",
+        "explain": "학습용 RMSE는 6·7차에서 가장 작지만(0.156), 평가용 RMSE는 7차에서 1.178로 오히려 커졌습니다. 가장 좋은 차수는 5차(0.375)입니다. 그 사이 4차(0.564)가 3차(0.403)보다 나빠졌다가 5차에서 다시 좋아지는데, 평가용 12개로 잰 숫자라 들쭉날쭉한 것입니다. 학습용 목록으로 고르면 늘 높은 차수가 뽑혀 과적합 모델을 고르게 됩니다.",
         "wrong": ['degrees = list(range(1, 8))\ntrain_rmse, test_rmse = [], []\nfor d in degrees:\n    m = make_pipeline(PolynomialFeatures(degree=d), LinearRegression()).fit(X_train, y_train)\n    train_rmse.append(rmse(m, X_train, y_train))\n    test_rmse.append(rmse(m, X_test, y_test))\nbest_deg = degrees[int(np.argmin(train_rmse))]\n'],
     },
     {
@@ -101,7 +101,7 @@ check("가장 좋은 차수", best_deg, 5)""",
 0~1을 촘촘히 나눈 `grid`에서 차수별 예측을 선으로 그리면 차이가 확연합니다.
 
 - 1차: 물결을 무시한 직선 → **과소적합**(너무 단순)
-- 3차: 물결을 따라감 → 적당
+- 3차: 물결을 따라감 → 이미 꽤 좋음(평가용 RMSE로 가장 좋은 차수는 3번 문제에서 본 5차)
 - 7차: 점마다 휘어지고 양 끝에서 튀어 나감 → **과적합**
 
 ```python
@@ -110,6 +110,8 @@ for d in [1, 3, 7]:
     m = make_pipeline(PolynomialFeatures(degree=d), LinearRegression()).fit(X_train, y_train)
     ax.plot(grid[:, 0], m.predict(grid), label=f"degree {d}")
 ```
+평가용이 12개뿐이라 RMSE는 차수마다 들쭉날쭉합니다. 그래서 숫자 하나보다 그림의 모양(단순한가, 출렁이는가)을 함께 봅니다.
+
 ⚠️ 반복문 **안에서** 매번 새 모델을 만들어 학습해야 합니다. 바깥에서 한 번만 학습하면 세 선이 모두 같은 모델이 됩니다.""",
         "title": "세 곡선 그림",
         "level": "중",
